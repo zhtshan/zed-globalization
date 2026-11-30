@@ -70506,6 +70506,16 @@
         },
         {
             "file": "zed/crates/agent_ui/src/buffer_codegen.rs",
+            "original": "UNEXPECTED EVENT {:?}",
+            "reason": "ai:format_spec"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/buffer_codegen.rs",
+            "original": "Unexpected event: {:?}",
+            "reason": "ai:format_spec"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/buffer_codegen.rs",
             "original": "\\n",
             "reason": "rule:escape_sequence"
         },
@@ -284251,6 +284261,11 @@
         },
         {
             "file": "zed/crates/language_models/src/provider/cloud.rs",
+            "original": "Not JSON at all",
+            "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/language_models/src/provider/cloud.rs",
             "original": "Regular internal server error",
             "reason": "test_assertion"
         },
@@ -284501,6 +284516,11 @@
         },
         {
             "file": "zed/crates/language_models/src/provider/copilot_chat.rs",
+            "original": "Chain",
+            "reason": "ai:api_identifier"
+        },
+        {
+            "file": "zed/crates/language_models/src/provider/copilot_chat.rs",
             "original": "Copilot is still starting, please wait for Copilot to start then try again",
             "reason": "critical_file"
         },
@@ -284523,6 +284543,11 @@
             "file": "zed/crates/language_models/src/provider/copilot_chat.rs",
             "original": "GitHub Copilot Chat",
             "reason": "ai:api_identifier"
+        },
+        {
+            "file": "zed/crates/language_models/src/provider/copilot_chat.rs",
+            "original": "Hello",
+            "reason": "ai:test_assertion"
         },
         {
             "file": "zed/crates/language_models/src/provider/copilot_chat.rs",
