@@ -2094,6 +2094,29 @@ jobs:
           name: zed-macos-resources
           path: resources
 
+      - name: 导入自签名代码签名证书
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          if [ -z "$MACOS_CERT_P12" ]; then
+            echo "⚠ 未配置 MACOS_CERT_P12，跳过签名"
+            exit 0
+          fi
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASS=$(openssl rand -hex 16)
+          echo "$MACOS_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/cert.p12"
+          echo "SIGN_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+          echo "SIGN_IDENTITY=ZedG Self-Signed Code Signing" >> "$GITHUB_ENV"
+          echo "✓ 签名证书已导入"
+
       - name: 合并 Universal Binary 并打包 DMG（三份）
         run: |
           chmod +x bins/aarch64/zed bins/x86_64/zed
@@ -2152,6 +2175,12 @@ jobs:
           </dict>
           </plist>
           PLIST
+            if [ -n "$SIGN_KEYCHAIN" ]; then
+              codesign --force --keychain "$SIGN_KEYCHAIN" -s "$SIGN_IDENTITY" "$APP/Contents/MacOS/cli"
+              codesign --force --keychain "$SIGN_KEYCHAIN" -s "$SIGN_IDENTITY" "$APP"
+              codesign --verify --strict --verbose=2 "$APP"
+              echo "✓ 已签名 $APP"
+            fi
             local STAGING="dmg-staging-$$"
             mkdir -p "$STAGING"
             mv "$APP" "$STAGING/ZedG.app"
