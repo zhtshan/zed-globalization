@@ -1595,12 +1595,12 @@ jobs:
             zedg-${{ env.LANG_LOWER }}-linux-x86_64-${{ env.BUILD_VERSION }}.rpm
 
   # ===========================================================================
-  # 5a. macOS aarch64 编译（Apple Silicon）
+  # 5a. macOS aarch64 编译（Intel runner 交叉编译，规避 arm64 runner 容量不足）
   # ===========================================================================
   build-macos-aarch64:
     needs: [versioning, prepare]
     if: ${{ needs.versioning.outputs.should_release == 'true' && needs.versioning.outputs.run_macos == 'true' }}
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     env:
       SCCACHE_DIR: /Users/runner/Library/Caches/Mozilla.sccache
       SCCACHE_IDLE_TIMEOUT: "0"
@@ -2071,7 +2071,7 @@ jobs:
   build-macos-universal:
     needs: [versioning, build-macos-aarch64, build-macos-x86_64]
     if: ${{ needs.versioning.outputs.should_release == 'true' && needs.versioning.outputs.run_macos == 'true' }}
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     env:
       BUILD_VERSION: ${{ needs.versioning.outputs.upstream_version }}
       LANG_LOWER: ${{ needs.versioning.outputs.lang_lower }}
