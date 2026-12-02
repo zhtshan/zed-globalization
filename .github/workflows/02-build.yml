@@ -1684,6 +1684,9 @@ jobs:
         if: env.SCCACHE_AVAILABLE == 'true'
         run: sccache --start-server && sccache --zero-stats
 
+      - name: 为上游固定工具链安装 aarch64 target（Intel 交叉编译需要）
+        run: cd "$GITHUB_WORKSPACE/zed" && rustup show active-toolchain && rustup target add aarch64-apple-darwin
+
       - name: 构建 aarch64
         env:
           RELEASE_CHANNEL: stable
