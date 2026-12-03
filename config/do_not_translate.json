@@ -79181,6 +79181,11 @@
         },
         {
             "file": "zed/crates/agent_ui/src/conversation_view.rs",
+            "original": "thinking effort",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/conversation_view.rs",
             "original": "thinking preview settings",
             "reason": "rule:test_assertion"
         },
@@ -94786,6 +94791,101 @@
         },
         {
             "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "American (US)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Bare",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Chat",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Chat (EU)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Chat (Global)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Chat (GovCloud)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Chat (US)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Embedding (US)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "European (EU)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Everywhere (CA)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Everywhere (Global)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Everywhere (US)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Global only",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "No profile",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Other",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Pacific (APAC)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Pacific (AU)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Pacific (JP)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "Retired (US)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
             "original": "af-south-1",
             "reason": "ai:translate-empty"
         },
@@ -95141,6 +95241,11 @@
         },
         {
             "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "readable context window",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
             "original": "reasoning",
             "reason": "ai:translate-empty"
         },
@@ -95362,6 +95467,11 @@
         {
             "file": "zed/crates/bedrock/src/capability_catalog.rs",
             "original": "{region}",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/bedrock/src/capability_catalog.rs",
+            "original": "{request_id} is not in the catalog",
             "reason": "ai:translate-empty"
         },
         {
@@ -104311,6 +104421,11 @@
         },
         {
             "file": "zed/crates/collab/src/db.rs",
+            "original": "optional room transaction retried with the same room id",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/src/db.rs",
             "original": "test-support",
             "reason": "rule:identifier"
         },
@@ -104688,6 +104803,11 @@
             "file": "zed/crates/collab/src/db/queries/projects.rs",
             "original": "shared project on unexpected room",
             "reason": "api_identifier"
+        },
+        {
+            "file": "zed/crates/collab/src/db/queries/projects.rs",
+            "original": "test-support",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/collab/src/db/queries/projects.rs",
@@ -106700,6 +106820,11 @@
             "reason": "ai:code_snippet"
         },
         {
+            "file": "zed/crates/collab/tests/integration/db_tests.rs",
+            "original": "sqlite:file:zed-test-{test_id}?mode=memory&cache=shared",
+            "reason": "ai:translate-empty"
+        },
+        {
             "file": "zed/crates/collab/tests/integration/db_tests/buffer_tests.rs",
             "original": "",
             "reason": "rule:empty_string"
@@ -107066,6 +107191,11 @@
         },
         {
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": ":true}",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
             "original": "CI",
             "reason": "ai:test_assertion"
         },
@@ -107131,6 +107261,11 @@
         },
         {
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "check stale room connection",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
             "original": "clr",
             "reason": "ai:test_assertion"
         },
@@ -107141,6 +107276,21 @@
         },
         {
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "create channel",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "create second server",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "create server",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
             "original": "delaware",
             "reason": "ai:test_assertion"
         },
@@ -107148,6 +107298,26 @@
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
             "original": "florida",
             "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "guest joins channel",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "guest joins project",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "guest leaves project",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "guest rejoins project",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
@@ -107186,6 +107356,51 @@
         },
         {
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "host check should complete",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "host joins channel",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "host should leave room",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "host update should succeed",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "host updates capabilities",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "leave task panicked",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "leave_room blocked before reaching room lock",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "leave_room should succeed",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "leave_room timed out (possible deadlock)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
             "original": "linux",
             "reason": "ai:test_assertion"
         },
@@ -107206,6 +107421,11 @@
         },
         {
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "make channel public",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
             "original": "oregon",
             "reason": "ai:test_assertion"
         },
@@ -107213,6 +107433,11 @@
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
             "original": "original data",
             "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "promote guest to member",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
@@ -107226,8 +107451,33 @@
         },
         {
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "second connection joins channel",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "share project",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "shared project should be unshared",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "start language server",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
             "original": "test",
             "reason": "rule:test_assertion"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "test options",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
@@ -107258,6 +107508,26 @@
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
             "original": "u2@example.com",
             "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "update task panicked",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "update_language_server finished before reaching hook: {:?}",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "update_language_server timed out (possible deadlock)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "update_language_server timed out before reaching hook",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
@@ -107346,8 +107616,18 @@
         },
         {
             "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "{",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
             "original": "{github_login}@example.com",
             "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/collab/tests/integration/db_tests/db_tests.rs",
+            "original": "{}",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/collab/tests/integration/db_tests/extension_tests.rs",
@@ -172636,6 +172916,11 @@
         },
         {
             "file": "zed/crates/editor/src/editor_tests.rs",
+            "original": "YAML",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/editor/src/editor_tests.rs",
             "original": "Z",
             "reason": "ai:test_assertion"
         },
@@ -176291,6 +176576,11 @@
         },
         {
             "file": "zed/crates/editor/src/editor_tests.rs",
+            "original": "end\\n",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/editor/src/editor_tests.rs",
             "original": "end_of_input",
             "reason": "rule:identifier"
         },
@@ -178243,6 +178533,11 @@
             "file": "zed/crates/editor/src/editor_tests.rs",
             "original": "let b = 2;",
             "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/editor/src/editor_tests.rs",
+            "original": "let line_{index} = {index};",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/editor/src/editor_tests.rs",
@@ -180546,6 +180841,16 @@
         },
         {
             "file": "zed/crates/editor/src/editor_tests.rs",
+            "original": "test:\\n  - a\\n  - ˇ\\n",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/editor/src/editor_tests.rs",
+            "original": "test:\\n  - aˇ\\n",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/editor/src/editor_tests.rs",
             "original": "testOptionValue",
             "reason": "ai:test_assertion"
         },
@@ -181708,6 +182013,11 @@
             "file": "zed/crates/editor/src/editor_tests.rs",
             "original": "{input}ˇ",
             "reason": "rule:test_assertion"
+        },
+        {
+            "file": "zed/crates/editor/src/editor_tests.rs",
+            "original": "{lines}ˇ\\n",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/editor/src/editor_tests.rs",
@@ -210031,6 +210341,11 @@
         },
         {
             "file": "zed/crates/fs/src/fake_git_repo.rs",
+            "original": "revision spec {revision:?} contains a newline",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/fs/src/fake_git_repo.rs",
             "original": "search_commits not supported for FakeGitRepository",
             "reason": "ai:test_assertion"
         },
@@ -212453,6 +212768,11 @@
             "file": "zed/crates/fs/tests/integration/fs_tests.rs",
             "original": "dir_b/shared.txt",
             "reason": "rule:identifier"
+        },
+        {
+            "file": "zed/crates/fs/tests/integration/fs_tests.rs",
+            "original": "dirlink",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/fs/tests/integration/fs_tests.rs",
@@ -235442,6 +235762,11 @@
         {
             "file": "zed/crates/google_ai/src/google_ai.rs",
             "original": "data: {chunk}\\n\\n",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/google_ai/src/google_ai.rs",
+            "original": "default_model_role",
             "reason": "ai:translate-empty"
         },
         {
@@ -395106,6 +395431,11 @@
         },
         {
             "file": "zed/crates/sandbox/src/windows_psec.rs",
+            "original": "NTFS",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/sandbox/src/windows_psec.rs",
             "original": "PSEC",
             "reason": "ai:translate-empty"
         },
@@ -419718,6 +420048,26 @@
             "file": "zed/crates/sidebar/src/sidebar_tests.rs",
             "original": "Other Thread",
             "reason": "rule:test_assertion"
+        },
+        {
+            "file": "zed/crates/sidebar/src/sidebar_tests.rs",
+            "original": "Other draft",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/sidebar/src/sidebar_tests.rs",
+            "original": "Other terminal",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/sidebar/src/sidebar_tests.rs",
+            "original": "Own root",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/sidebar/src/sidebar_tests.rs",
+            "original": "Own subfolder",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/sidebar/src/sidebar_tests.rs",
