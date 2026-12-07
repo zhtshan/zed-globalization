@@ -212096,6 +212096,11 @@
         },
         {
             "file": "zed/crates/fs/src/fs.rs",
+            "original": "Tx dropped or fs.restore panicked",
+            "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/fs/src/fs.rs",
             "original": "WSL_DISTRO_NAME",
             "reason": "rule:identifier"
         },
@@ -212253,6 +212258,11 @@
             "file": "zed/crates/fs/src/fs.rs",
             "original": "gitfile points to a non-directory",
             "reason": "api_identifier"
+        },
+        {
+            "file": "zed/crates/fs/src/fs.rs",
+            "original": "handles can't be dropped",
+            "reason": "ai:test_assertion"
         },
         {
             "file": "zed/crates/fs/src/fs.rs",
@@ -337831,6 +337841,11 @@
         },
         {
             "file": "zed/crates/platform_title_bar/src/platforms/platform_linux.rs",
+            "original": "close",
+            "reason": "ai:api_identifier"
+        },
+        {
+            "file": "zed/crates/platform_title_bar/src/platforms/platform_linux.rs",
             "original": "generic-window-controls",
             "reason": "rule:identifier"
         },
@@ -337838,6 +337853,11 @@
             "file": "zed/crates/platform_title_bar/src/platforms/platform_linux.rs",
             "original": "maximize-or-restore",
             "reason": "rule:identifier"
+        },
+        {
+            "file": "zed/crates/platform_title_bar/src/platforms/platform_linux.rs",
+            "original": "minimize",
+            "reason": "ai:api_identifier"
         },
         {
             "file": "zed/crates/platform_title_bar/src/platforms/platform_linux.rs",
