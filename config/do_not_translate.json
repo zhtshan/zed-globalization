@@ -227871,6 +227871,11 @@
         },
         {
             "file": "zed/crates/git_ui/src/git_panel.rs",
+            "original": "opening repository at {:?}: pointed-to git dir {:?} not found",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/git_ui/src/git_panel.rs",
             "original": "opening the row the tab already shows focuses the tab",
             "reason": "ai:translate-empty"
         },
@@ -227958,6 +227963,16 @@
             "file": "zed/crates/git_ui/src/git_panel.rs",
             "original": "partial.rs",
             "reason": "rule:path"
+        },
+        {
+            "file": "zed/crates/git_ui/src/git_panel.rs",
+            "original": "partial.rs (Staged)",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/git_ui/src/git_panel.rs",
+            "original": "partial.rs (Unstaged)",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/git_ui/src/git_panel.rs",
@@ -228718,6 +228733,11 @@
             "file": "zed/crates/git_ui/src/git_panel.rs",
             "original": "unstaged.rs",
             "reason": "rule:path"
+        },
+        {
+            "file": "zed/crates/git_ui/src/git_panel.rs",
+            "original": "unstaged.rs (Unstaged)",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/git_ui/src/git_panel.rs",
@@ -357921,6 +357941,11 @@
         },
         {
             "file": "zed/crates/project/tests/integration/project_tests.rs",
+            "original": ".zed/settings.json",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/project/tests/integration/project_tests.rs",
             "original": "/",
             "reason": "rule:punctuation"
         },
@@ -358201,6 +358226,21 @@
         },
         {
             "file": "zed/crates/project/tests/integration/project_tests.rs",
+            "original": "/dir/new",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/project/tests/integration/project_tests.rs",
+            "original": "/dir/new/main.rs",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/project/tests/integration/project_tests.rs",
+            "original": "/dir/new/src/main.rs",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/project/tests/integration/project_tests.rs",
             "original": "/dir/new_file.rs",
             "reason": "rule:path"
         },
@@ -358208,6 +358248,21 @@
             "file": "zed/crates/project/tests/integration/project_tests.rs",
             "original": "/dir/normal.js",
             "reason": "rule:path"
+        },
+        {
+            "file": "zed/crates/project/tests/integration/project_tests.rs",
+            "original": "/dir/old",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/project/tests/integration/project_tests.rs",
+            "original": "/dir/old/main.rs",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/project/tests/integration/project_tests.rs",
+            "original": "/dir/old/src/main.rs",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/project/tests/integration/project_tests.rs",
@@ -358448,6 +358503,11 @@
             "file": "zed/crates/project/tests/integration/project_tests.rs",
             "original": "/root/Cargo.toml",
             "reason": "rule:path"
+        },
+        {
+            "file": "zed/crates/project/tests/integration/project_tests.rs",
+            "original": "/root/Project",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/project/tests/integration/project_tests.rs",
@@ -380116,6 +380176,26 @@
         },
         {
             "file": "zed/crates/release_channel/src/lib.rs",
+            "original": "ZedIndustries.Zed",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/release_channel/src/lib.rs",
+            "original": "ZedIndustries.Zed.Dev",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/release_channel/src/lib.rs",
+            "original": "ZedIndustries.Zed.Nightly",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/release_channel/src/lib.rs",
+            "original": "ZedIndustries.Zed.Preview",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/release_channel/src/lib.rs",
             "original": "dev",
             "reason": "ai:match_arm"
         },
@@ -382151,6 +382231,11 @@
         },
         {
             "file": "zed/crates/remote/src/transport/docker.rs",
+            "original": "Missing proxy",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote/src/transport/docker.rs",
             "original": "NAME=VALUE",
             "reason": "ai:test_assertion"
         },
@@ -382842,6 +382927,16 @@
         {
             "file": "zed/crates/remote/src/transport/mock.rs",
             "original": "MOCK_STDIO_FRAME_HEX",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote/src/transport/mock.rs",
+            "original": "Missing mock connection",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote/src/transport/mock.rs",
+            "original": "Mock connection already shared",
             "reason": "ai:translate-empty"
         },
         {
@@ -391056,12 +391151,67 @@
         },
         {
             "file": "zed/crates/remote_server/src/tcp.rs",
+            "original": "Adapter was not terminated",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/src/tcp.rs",
             "original": "Content-Length: 16\\r\\n\\r\\n{\\\"success\\\":true}",
             "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/remote_server/src/tcp.rs",
             "original": "Content-Length: 2\\r\\n\\r\\n{}",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/src/tcp.rs",
+            "original": "DAP messages were not forwarded",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/src/tcp.rs",
+            "original": "Debug adapter exited before connecting to {address}: exit status: 7",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/src/tcp.rs",
+            "original": "Input must remain open",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/src/tcp.rs",
+            "original": "Message was not flushed",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/src/tcp.rs",
+            "original": "Proxy did not exit after startup stdin EOF",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/src/tcp.rs",
+            "original": "Proxy did not exit while the adapter stopped reading",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/src/tcp.rs",
+            "original": "The adapter exits",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/src/tcp.rs",
+            "original": "The adapter must be reaped after stdin closes",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/src/tcp.rs",
+            "original": "The flush is observed",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/src/tcp.rs",
+            "original": "There is no TCP server",
             "reason": "ai:translate-empty"
         },
         {
