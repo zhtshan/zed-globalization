@@ -15186,6 +15186,16 @@
         },
         {
             "file": "zed/crates/activity_indicator/src/activity_indicator.rs",
+            "original": "Version: 1.0.0",
+            "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/activity_indicator/src/activity_indicator.rs",
+            "original": "Version: 14d9a41…",
+            "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/activity_indicator/src/activity_indicator.rs",
             "original": "activity-indicator",
             "reason": "rule:identifier"
         },
@@ -221653,6 +221663,11 @@
             "file": "zed/crates/git/src/repository.rs",
             "original": "move",
             "reason": "ai:api_identifier"
+        },
+        {
+            "file": "zed/crates/git/src/repository.rs",
+            "original": "must not be \\\"..\\\"",
+            "reason": "ai:test_assertion"
         },
         {
             "file": "zed/crates/git/src/repository.rs",
@@ -463983,6 +463998,16 @@
             "file": "zed/crates/title_bar/src/update_version.rs",
             "original": "Update to Version: 1.0.0+nightly.14d9a4189f058d8736339b06ff2340101eaea5af",
             "reason": "rule:test_assertion"
+        },
+        {
+            "file": "zed/crates/title_bar/src/update_version.rs",
+            "original": "Version: 1.0.0",
+            "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/title_bar/src/update_version.rs",
+            "original": "Version: 14d9a41…",
+            "reason": "ai:test_assertion"
         },
         {
             "file": "zed/crates/toolchain_selector/src/active_toolchain.rs",
