@@ -117,26 +117,35 @@ def _build_project_header(
 
 
 def fetch_release_notes(version: str) -> str:
-    """从 GitHub API 获取 Zed 指定版本的 Release Notes"""
+    """从 GitHub API 获取 Zed 指定版本的 Release Notes
+
+    匿名请求在 GitHub Actions 共享 IP 上易触发 60 次/小时限流，
+    有 GH_TOKEN/GITHUB_TOKEN 时带上认证（5000 次/小时）。
+    """
+    import os
+    import time
     import urllib.request
 
-    urls = [
-        f"https://api.github.com/repos/zed-industries/zed/releases/tags/{version}",
-        "https://api.github.com/repos/zed-industries/zed/releases/latest",
-    ]
-    for url in urls:
+    url = f"https://api.github.com/repos/zed-industries/zed/releases/tags/{version}"
+    headers = {"Accept": "application/vnd.github+json"}
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    for attempt in range(1, _MAX_RETRIES + 1):
         try:
-            req = urllib.request.Request(
-                url, headers={"Accept": "application/vnd.github+json"},
-            )
+            req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=30) as resp:
-                data = json.loads(resp.read())
-                body = data.get("body", "")
-                if body:
-                    log.info("获取到 Release Notes (来源: %s)", url)
-                    return body
+                body = json.loads(resp.read()).get("body", "")
+            if body:
+                log.info("获取到 Release Notes (来源: %s)", url)
+                return body
+            log.warning("Release Notes 为空: %s", url)
+            return ""
         except Exception as e:
-            log.debug("请求失败 %s: %s", url, e)
+            log.warning("请求失败 (第%d次) %s: %s", attempt, url, e)
+            if attempt < _MAX_RETRIES:
+                time.sleep(10 * attempt)
     return ""
 
 

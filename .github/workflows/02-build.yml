@@ -2689,6 +2689,7 @@ jobs:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           AI_MODEL: ${{ secrets.AI_MODEL }}
           TRANS_FILE: ${{ steps.release_trans.outputs.trans_file }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           pip install ".[ai]" -q
           TRANS_ARG=""
