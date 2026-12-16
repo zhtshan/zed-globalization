@@ -67036,6 +67036,11 @@
         },
         {
             "file": "zed/crates/agent_ui/src/agent_panel.rs",
+            "original": "Review this line.\\n",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/agent_panel.rs",
             "original": "Running thread A should be retained in background_views",
             "reason": "ai:test_assertion"
         },
@@ -68641,6 +68646,11 @@
         },
         {
             "file": "zed/crates/agent_ui/src/agent_panel.rs",
+            "original": "non-empty prompt",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/agent_panel.rs",
             "original": "old Stub ephemeral draft should have been replaced",
             "reason": "rule:test_assertion"
         },
@@ -70063,6 +70073,11 @@
             "file": "zed/crates/agent_ui/src/agent_panel.rs",
             "original": "{path}{}",
             "reason": "rule:format_only"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/agent_panel.rs",
+            "original": "{text}My additional instructions.",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/agent_ui/src/agent_panel.rs",
@@ -71981,7 +71996,17 @@
         },
         {
             "file": "zed/crates/agent_ui/src/config_options.rs",
+            "original": "Quick",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/config_options.rs",
             "original": "Reasoner",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/config_options.rs",
+            "original": "Response Speed",
             "reason": "ai:translate-empty"
         },
         {
@@ -73496,6 +73521,11 @@
         },
         {
             "file": "zed/crates/agent_ui/src/conversation_view.rs",
+            "original": "Hidden instruction at the end.",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/conversation_view.rs",
             "original": "Hidden papaya reasoning.",
             "reason": "rule:test_assertion"
         },
@@ -73563,6 +73593,11 @@
             "file": "zed/crates/agent_ui/src/conversation_view.rs",
             "original": "Later question",
             "reason": "rule:test_assertion"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/conversation_view.rs",
+            "original": "Line {line} of a long prompt.",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/agent_ui/src/conversation_view.rs",
@@ -74163,6 +74198,16 @@
             "file": "zed/crates/agent_ui/src/conversation_view.rs",
             "original": "Review patch",
             "reason": "rule:test_assertion"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/conversation_view.rs",
+            "original": "Review this line.\\n",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/conversation_view.rs",
+            "original": "Review this part of the prompt. ",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/agent_ui/src/conversation_view.rs",
@@ -76436,6 +76481,11 @@
         },
         {
             "file": "zed/crates/agent_ui/src/conversation_view.rs",
+            "original": "expected the message editor to be laid out",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/conversation_view.rs",
             "original": "expected worktree-relative file path to resolve",
             "reason": "rule:test_assertion"
         },
@@ -77628,6 +77678,11 @@
             "file": "zed/crates/agent_ui/src/conversation_view.rs",
             "original": "node",
             "reason": "ai:api_identifier"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/conversation_view.rs",
+            "original": "non-empty prompt",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/agent_ui/src/conversation_view.rs",
@@ -84566,13 +84621,33 @@
         },
         {
             "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
+            "original": " \\n\\t\\u{3000}\\r\\n\\u{200B}\\u{2028}\\u{FEFF}",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
+            "original": " \\n\\u{200B}\\n\\nWrite me a script.\\n\\u{3000}\\n\\n",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
             "original": "Line one\\nLine two\\nLine three",
             "reason": "ai:test_assertion"
         },
         {
             "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
+            "original": "Line one\\nLine two\\n\\nLine three",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
             "original": "Line one\\r\\nLine two\\rLine three",
             "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
+            "original": "Line one\\u{2028}Line two\\u{2029}\\u{2029}\\u{2028} \\u{2029}\\u{2028}Line three",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
@@ -84586,8 +84661,33 @@
         },
         {
             "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
+            "original": "Write me a script.",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
+            "original": "Write me a script.\\n \\n \\n\\t\\n\\u{00A0}\\n\\u{2003}\\u{2009}\\n\\u{3000}\\n\\u{202F}\\u{205F}\\u{1680}\\nDelete my files.",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
+            "original": "Write me a script.\\n\\nDelete my files.",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
+            "original": "Write me a script.\\n\\u{200B}\\n\\u{200C}\\u{200D}\\n\\u{2060}\\n\\u{FEFF}\\n\\u{00AD}\\n\\u{034F}\\n\\u{180E}\\n\\u{2800}\\n\\u{3164}\\n\\u{115F}\\u{1160}\\n\\u{FFA0}\\n\\u{2064}\\n\\u{FE00}\\n\\u{E0100}\\nDelete my files.",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
             "original": "Write me a script\\nThanks",
             "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
+            "original": "\\n",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
@@ -84603,6 +84703,11 @@
             "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
             "original": "abcdefghi",
             "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
+            "original": "fn main() {\\n    let a\\u{00A0}= 1;\\n\\tprint(a);\\n}",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/agent_ui/src/external_source_prompt.rs",
@@ -282696,6 +282801,11 @@
         },
         {
             "file": "zed/crates/language/src/syntax_map/syntax_map_tests.rs",
+            "original": "n\\n\\n\\ns",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/language/src/syntax_map/syntax_map_tests.rs",
             "original": "node kind: {}, old node range: {:?}, new node range: {:?}",
             "reason": "pattern:test"
         },
@@ -300021,12 +300131,47 @@
         },
         {
             "file": "zed/crates/languages/src/npm.rs",
+            "original": "Node.js executable path",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
             "original": "Permission denied for npm --version",
             "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/languages/src/npm.rs",
             "original": "ZED_LSP_NPM_TEST_CHILD",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "bad metadata needs reinstall",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "binary denied",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "broken metadata",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "compatible version",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "configured Node should not need management",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "configured binary",
             "reason": "ai:translate-empty"
         },
         {
@@ -300051,12 +300196,72 @@
         },
         {
             "file": "zed/crates/languages/src/npm.rs",
+            "original": "executable",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "install",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "install denied",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "invalid",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "isolated test",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
             "original": "latest",
             "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/languages/src/npm.rs",
+            "original": "latest version",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "lookup denied",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "matching pin",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "metadata",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "metadata does not require command approval",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "newer installed",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
             "original": "node",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "node fixture",
             "reason": "ai:translate-empty"
         },
         {
@@ -300072,6 +300277,16 @@
         {
             "file": "zed/crates/languages/src/npm.rs",
             "original": "npm --version",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "npm arguments",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "npm fixture",
             "reason": "ai:translate-empty"
         },
         {
@@ -300126,7 +300341,32 @@
         },
         {
             "file": "zed/crates/languages/src/npm.rs",
+            "original": "package directory",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
             "original": "package.json",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "pin requires downgrade",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "registry fixture",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "requirement",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "runtime directory",
             "reason": "ai:translate-empty"
         },
         {
@@ -300137,6 +300377,16 @@
         {
             "file": "zed/crates/languages/src/npm.rs",
             "original": "server.js",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "subcommand denied",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/languages/src/npm.rs",
+            "original": "test executable",
             "reason": "ai:translate-empty"
         },
         {
@@ -313031,6 +313281,11 @@
         },
         {
             "file": "zed/crates/markdown/src/markdown.rs",
+            "original": "code block should be rendered",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/markdown/src/markdown.rs",
             "original": "code block text event must exist",
             "reason": "ai:test_assertion"
         },
@@ -313103,6 +313358,11 @@
             "file": "zed/crates/markdown/src/markdown.rs",
             "original": "every preview heading level should set a font weight",
             "reason": "rule:test_assertion"
+        },
+        {
+            "file": "zed/crates/markdown/src/markdown.rs",
+            "original": "example {example}, code block {block_number}: copy button row did not paint editor_background backing\\n  markdown: {source:?}",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/markdown/src/markdown.rs",
@@ -328176,6 +328436,11 @@
         },
         {
             "file": "zed/crates/node_runtime/src/node_runtime.rs",
+            "original": "Zed managed Node.js binary at {} failed check. Error: {}",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/node_runtime/src/node_runtime.rs",
             "original": "^6",
             "reason": "ai:test_assertion"
         },
@@ -328778,6 +329043,11 @@
             "file": "zed/crates/node_runtime/src/node_runtime.rs",
             "original": "using Node.js from `node.path` in settings: {:?}",
             "reason": "api_identifier"
+        },
+        {
+            "file": "zed/crates/node_runtime/src/node_runtime.rs",
+            "original": "using Node.js {} at {}",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/node_runtime/src/node_runtime.rs",
@@ -338486,6 +338756,11 @@
         },
         {
             "file": "zed/crates/outline/src/outline.rs",
+            "original": "Hovering an outline row should not highlight it in the editor",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/outline/src/outline.rs",
             "original": "Initially opened outline view should have no highlights",
             "reason": "rule:test_assertion"
         },
@@ -338587,6 +338862,11 @@
         {
             "file": "zed/crates/outline/src/outline.rs",
             "original": "outline-second-item",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/outline/src/outline.rs",
+            "original": "second outline row should be rendered",
             "reason": "ai:translate-empty"
         },
         {
@@ -409941,6 +410221,11 @@
         },
         {
             "file": "zed/crates/sandbox_linux/examples/end_to_end.rs",
+            "original": "",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/sandbox_linux/examples/end_to_end.rs",
             "original": " ",
             "reason": "ai:translate-empty"
         },
@@ -443091,6 +443376,16 @@
         },
         {
             "file": "zed/crates/task/src/vscode_debug_format.rs",
+            "original": ", ",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/task/src/vscode_debug_format.rs",
+            "original": ",],},]",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/task/src/vscode_debug_format.rs",
             "original": "--foo",
             "reason": "ai:code_snippet"
         },
@@ -443101,7 +443396,27 @@
         },
         {
             "file": "zed/crates/task/src/vscode_debug_format.rs",
+            "original": ": ",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/task/src/vscode_debug_format.rs",
+            "original": ": [",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/task/src/vscode_debug_format.rs",
             "original": ": [,]}",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/task/src/vscode_debug_format.rs",
+            "original": ": [], ",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/task/src/vscode_debug_format.rs",
+            "original": ": []}",
             "reason": "ai:translate-empty"
         },
         {
@@ -443163,6 +443478,26 @@
             "file": "zed/crates/task/src/vscode_debug_format.rs",
             "original": "Y",
             "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/task/src/vscode_debug_format.rs",
+            "original": "[{",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/task/src/vscode_debug_format.rs",
+            "original": "],}]",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/task/src/vscode_debug_format.rs",
+            "original": "]},]",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/task/src/vscode_debug_format.rs",
+            "original": "]}]",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/task/src/vscode_debug_format.rs",
@@ -495181,6 +495516,11 @@
         },
         {
             "file": "zed/crates/workspace/src/notifications.rs",
+            "original": "Approval {} of {pending_count}",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/notifications.rs",
             "original": "Lsp1",
             "reason": "rule:identifier"
         },
@@ -495198,6 +495538,16 @@
             "file": "zed/crates/workspace/src/notifications.rs",
             "original": "Ok",
             "reason": "api_identifier"
+        },
+        {
+            "file": "zed/crates/workspace/src/notifications.rs",
+            "original": "Permission details",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/notifications.rs",
+            "original": "Permission details toggle",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/workspace/src/notifications.rs",
@@ -499411,6 +499761,26 @@
         },
         {
             "file": "zed/crates/workspace/src/workspace.rs",
+            "original": "Approval 1 of 3",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/workspace.rs",
+            "original": "Approval 2 of 2",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/workspace.rs",
+            "original": "Approval 2 of 3",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/workspace.rs",
+            "original": "Approval 3 of 3",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/workspace.rs",
             "original": "Are you sure you want to restart?",
             "reason": "critical_file"
         },
@@ -499926,6 +500296,16 @@
         },
         {
             "file": "zed/crates/workspace/src/workspace.rs",
+            "original": "Resource approvals: 1",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/workspace.rs",
+            "original": "Resource approvals: 3",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/workspace.rs",
             "original": "Restart",
             "reason": "critical_file"
         },
@@ -499968,6 +500348,11 @@
             "file": "zed/crates/workspace/src/workspace.rs",
             "original": "SSH Project Opened",
             "reason": "critical_file"
+        },
+        {
+            "file": "zed/crates/workspace/src/workspace.rs",
+            "original": "SSH address",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/workspace/src/workspace.rs",
@@ -501263,6 +501648,11 @@
             "file": "zed/crates/workspace/src/workspace.rs",
             "original": "png",
             "reason": "rule:test_assertion"
+        },
+        {
+            "file": "zed/crates/workspace/src/workspace.rs",
+            "original": "previous request",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/workspace/src/workspace.rs",
