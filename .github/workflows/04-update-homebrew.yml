@@ -59,7 +59,12 @@ jobs:
         run: |
           TAG="$TARGET_TAG"
           for i in $(seq 1 20); do
-            RELEASE_JSON=$(curl -s "https://api.github.com/repos/${{ github.repository }}/releases/tags/$TAG")
+            # 带 token 鉴权，避免共享 runner IP 的匿名请求被限流；响应无 assets 时打印原因
+            RELEASE_JSON=$(curl -s -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/${{ github.repository }}/releases/tags/$TAG")
+            if [ "$(echo "$RELEASE_JSON" | jq 'has("assets")')" != "true" ]; then
+              echo "API 响应无 assets: $(echo "$RELEASE_JSON" | jq -r '.message // "未知响应"')"
+              RELEASE_JSON='{"assets":[]}'
+            fi
             URL_ARM=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name | test("macos-aarch64.*\\.dmg")) | .browser_download_url' | head -1)
             URL_X86=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name | test("macos-x86_64.*\\.dmg")) | .browser_download_url' | head -1)
             URL_SUMS=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name == "sha256sums.txt") | .browser_download_url' | head -1)
