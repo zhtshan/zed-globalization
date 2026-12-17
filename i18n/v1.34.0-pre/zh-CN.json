@@ -19295,7 +19295,8 @@
         "zedg_pin_project_group": "",
         "zedg_move_project_group_up": "",
         "zedg_move_project_group_down": "",
-        "éx": ""
+        "éx": "",
+        "Rename Project": "重命名项目"
     },
     "zed/crates/recent_projects/src/remote_connections.rs": {
         "fetching remote workspace position from db": "正在从数据库获取远程工作区位置",
@@ -117196,5 +117197,9 @@
     },
     "zed/crates/zed/src/screenshot.rs": {
         "invalid screenshot dimensions": ""
+    },
+    "zed/crates/recent_projects/src/zedg_project_rename.rs": {
+        "Project name": "项目名称",
+        "Enter a new name. Leave empty to restore the default.": "输入新名称, 留空则恢复默认名称。"
     }
 }
