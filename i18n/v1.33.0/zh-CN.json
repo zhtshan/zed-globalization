@@ -18985,7 +18985,9 @@
         "zedg_pin_project_group": "",
         "zedg_move_project_group_up": "",
         "zedg_move_project_group_down": "",
-        "éx": ""
+        "éx": "",
+        "zedg_rename_project_group": "",
+        "Rename Project": "重命名项目"
     },
     "zed/crates/recent_projects/src/remote_connections.rs": {
         "fetching remote workspace position from db": "正在从数据库获取远程工作区位置",
@@ -114537,5 +114539,25 @@
         "Ensure the server is installed": "确保服务器已安装"
     },
     "zed/crates/node_runtime/src/system_node_tests.rs": {},
-    "zed/crates/sandbox_linux/src/seccomp/tests.rs": {}
+    "zed/crates/sandbox_linux/src/seccomp/tests.rs": {},
+    "zed/crates/recent_projects/src/zedg_project_rename.rs": {
+        "zedg-project-names.json": "",
+        "\\n": "",
+        "{host}::{joined}": "",
+        "Project name": "项目名称",
+        "ZedgRenameProjectModal": "",
+        "Enter a new name. Leave empty to restore the default.": "输入新名称,留空则恢复默认。",
+        "/a": "",
+        "/b": "",
+        "/a\\n/b": "",
+        "h": "",
+        "h::/a\\n/b": "",
+        "  My App ": "",
+        "My App": "",
+        "   ": "",
+        "zedg-names-{}": "",
+        "A": "",
+        "not json": "",
+        "missing.json": ""
+    }
 }

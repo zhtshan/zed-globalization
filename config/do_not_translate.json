@@ -390256,6 +390256,11 @@
         },
         {
             "file": "zed/crates/recent_projects/src/recent_projects.rs",
+            "original": "zedg_rename_project_group",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/recent_projects.rs",
             "original": "{:?}",
             "reason": "rule:punctuation"
         },
@@ -391573,6 +391578,86 @@
             "file": "zed/crates/recent_projects/src/wsl_picker.rs",
             "original": "failed to open subkey for distro",
             "reason": "api_identifier"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "   ",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "  My App ",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "/a",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "/a\\n/b",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "/b",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "A",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "My App",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "ZedgRenameProjectModal",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "\\n",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "h",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "h::/a\\n/b",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "missing.json",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "not json",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "zedg-names-{}",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "zedg-project-names.json",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "{host}::{joined}",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/recent_projects/src/zedg_recent_sort.rs",
