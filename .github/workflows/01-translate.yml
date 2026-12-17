@@ -268,11 +268,14 @@ jobs:
 
           # 应用 ZedG 功能补丁，确保新增界面文案能被提取翻译
           # 用绝对路径：上方增量分支可能已 cd zed，相对路径会失效
-          if git -C "$GITHUB_WORKSPACE/zed" apply "$GITHUB_WORKSPACE/patches/zedg-recent-projects-sort.patch"; then
-            echo "ZedG 功能补丁应用成功"
-          else
-            echo "::warning::ZedG 功能补丁应用失败，新增文案可能未被翻译"
-          fi
+          # 顺序固定：项目重命名补丁依赖排序补丁
+          for name in zedg-recent-projects-sort zedg-project-rename; do
+            if git -C "$GITHUB_WORKSPACE/zed" apply "$GITHUB_WORKSPACE/patches/$name.patch"; then
+              echo "ZedG 功能补丁应用成功: $name"
+            else
+              echo "::warning::ZedG 功能补丁应用失败: $name，新增文案可能未被翻译"
+            fi
+          done
 
       - name: 提取字符串
         env:
@@ -361,18 +364,17 @@ jobs:
 
           # 合并 ZedG 功能补丁触及的文件：增量模式下上游 git diff 不会包含它们，
           # 若不合并，补丁新增/修改的界面文案不会被提取翻译
-          patch_path = Path("patches/zedg-recent-projects-sort.patch")
-          if patch_path.exists():
-              import re
+          import re
 
-              patch_files = []
+          patch_files = []
+          for patch_path in (Path(f"patches/{n}.patch") for n in ("zedg-recent-projects-sort", "zedg-project-rename")):
               for line in patch_path.read_text(encoding="utf-8").splitlines():
                   m = re.match(r"^diff --git a/(\S+) b/(\S+)$", line)
                   if m and m.group(1).startswith("crates/") and m.group(1).endswith(".rs"):
                       patch_files.append(m.group(1))
-              if patch_files:
-                  rel_files = sorted(set(rel_files) | set(patch_files))
-                  print(f"合并补丁文件 {len(patch_files)} 个 → 共 {len(rel_files)} 个待提取文件")
+          if patch_files:
+              rel_files = sorted(set(rel_files) | set(patch_files))
+              print(f"合并补丁文件 {len(set(patch_files))} 个 → 共 {len(rel_files)} 个待提取文件")
 
           # 保存扫描结果
           save_scan_result("scan_result.json", new_ver, rel_files)

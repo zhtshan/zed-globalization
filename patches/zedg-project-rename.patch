@@ -1,0 +1,291 @@
+diff --git a/crates/recent_projects/src/recent_projects.rs b/crates/recent_projects/src/recent_projects.rs
+index c3f9c9f..a4e7ec6 100644
+--- a/crates/recent_projects/src/recent_projects.rs
++++ b/crates/recent_projects/src/recent_projects.rs
+@@ -4,6 +4,7 @@ mod remote_connections;
+ mod remote_servers;
+ pub mod sidebar_recent_projects;
+ mod ssh_config;
++mod zedg_project_rename;
+ mod zedg_recent_sort;
+ 
+ use std::{
+@@ -788,6 +789,8 @@ pub struct RecentProjectsDelegate {
+     focus_handle: FocusHandle,
+     style: ProjectPickerStyle,
+     actions_menu_handle: PopoverMenuHandle<ContextMenu>,
++    /// ZedG：项目自定义显示名（key 见 `zedg_project_rename::project_key_from`）。
++    zedg_project_names: zedg_project_rename::ProjectNames,
+ }
+ 
+ impl RecentProjectsDelegate {
+@@ -813,6 +816,7 @@ impl RecentProjectsDelegate {
+             focus_handle,
+             style,
+             actions_menu_handle: PopoverMenuHandle::default(),
++            zedg_project_names: zedg_project_rename::load_names(),
+         }
+     }
+ 
+@@ -1289,9 +1293,23 @@ impl PickerDelegate for RecentProjectsDelegate {
+                     })
+                     .unzip();
+ 
++                let zedg_rename_key = zedg_project_rename::project_key_from(
++                    &ordered_paths,
++                    key.host().map(|options| options.display_name()).as_deref(),
++                );
++                let zedg_custom_name = self.zedg_project_names.get(&zedg_rename_key).cloned();
++                let match_label = match &zedg_custom_name {
++                    Some(name) => HighlightedMatch {
++                        text: name.clone(),
++                        highlight_positions: Vec::new(),
++                        color: Color::Default,
++                    },
++                    None => HighlightedMatch::join(match_labels.into_iter(), ", "),
++                };
++
+                 let highlighted_match = HighlightedMatchWithPaths {
+                     prefix: None,
+-                    match_label: HighlightedMatch::join(match_labels.into_iter(), ", "),
++                    match_label,
+                     paths: path_highlights,
+                     active: is_active,
+                 };
+@@ -1402,6 +1420,41 @@ impl PickerDelegate for RecentProjectsDelegate {
+                                 }),
+                         )
+                     })
++                    .child(
++                        IconButton::new("zedg_rename_project_group", IconName::Pencil)
++                            .icon_size(IconSize::Small)
++                            .tooltip(Tooltip::text("Rename Project"))
++                            .on_click({
++                                let initial_name = zedg_custom_name.clone().unwrap_or_else(|| {
++                                    zedg_recent_sort::display_name_from(
++                                        ordered_paths.first().map(String::as_str).unwrap_or(""),
++                                    )
++                                });
++                                let rename_key = zedg_rename_key.clone();
++                                cx.listener(move |picker, _, window, cx| {
++                                    cx.stop_propagation();
++                                    window.prevent_default();
++                                    let workspace = picker.delegate.workspace.clone();
++                                    let rename_key = rename_key.clone();
++                                    let initial_name = initial_name.clone();
++                                    cx.emit(DismissEvent);
++                                    window.defer(cx, move |window, cx| {
++                                        workspace
++                                            .update(cx, |workspace, cx| {
++                                                workspace.toggle_modal(window, cx, |window, cx| {
++                                                    zedg_project_rename::RenameProjectModal::new(
++                                                        rename_key,
++                                                        initial_name,
++                                                        window,
++                                                        cx,
++                                                    )
++                                                });
++                                            })
++                                            .log_err();
++                                    });
++                                })
++                            }),
++                    )
+                     .child(
+                         IconButton::new("remove_open_project", IconName::Close)
+                             .icon_size(IconSize::Small)
+diff --git a/crates/recent_projects/src/zedg_project_rename.rs b/crates/recent_projects/src/zedg_project_rename.rs
+new file mode 100644
+index 0000000..7251ca0
+--- /dev/null
++++ b/crates/recent_projects/src/zedg_project_rename.rs
+@@ -0,0 +1,189 @@
++//! ZedG 扩展：标题栏项目弹窗「This Window」项目的重命名。
++//!
++//! 只修改显示名，不改动磁盘目录。自定义名称保存在 Zed 配置目录下的 `zedg-project-names.json`，
++//! 内容是 `项目 key -> 显示名` 的映射。
++
++use std::{
++    collections::BTreeMap,
++    path::{Path, PathBuf},
++};
++
++use editor::Editor;
++use gpui::{DismissEvent, Entity, EventEmitter, Focusable};
++use ui::{
++    ActiveTheme, App, Color, Context, IntoElement, Label, LabelCommon, LabelSize, ParentElement,
++    Render, Styled, Window, div, h_flex, prelude::*, v_flex,
++};
++use workspace::ModalView;
++
++/// 名称文件名（位于 Zed 配置目录）。
++pub const NAMES_FILE_NAME: &str = "zedg-project-names.json";
++
++/// `项目 key -> 自定义显示名`。
++pub type ProjectNames = BTreeMap<String, String>;
++
++/// 由项目路径列表与（可选的）远程主机名计算项目 key。
++///
++/// 多个路径以换行连接；远程项目加 `host::` 前缀，避免不同主机上的同名项目冲突。
++pub fn project_key_from(paths: &[String], host: Option<&str>) -> String {
++    let joined = paths.join("\n");
++    match host {
++        Some(host) => format!("{host}::{joined}"),
++        None => joined,
++    }
++}
++
++/// 设置自定义名称；去除首尾空白后为空则恢复默认名称（删除记录）。
++pub fn set_name(names: &mut ProjectNames, key: &str, name: &str) {
++    let name = name.trim();
++    if name.is_empty() {
++        names.remove(key);
++    } else {
++        names.insert(key.to_string(), name.to_string());
++    }
++}
++
++/// 名称文件路径（Zed 配置目录）。
++pub fn names_file_path() -> PathBuf {
++    paths::config_dir().join(NAMES_FILE_NAME)
++}
++
++/// 从指定文件读取；文件不存在或内容损坏时返回空映射。
++pub fn load_names_from(path: &Path) -> ProjectNames {
++    let Ok(contents) = std::fs::read_to_string(path) else {
++        return ProjectNames::new();
++    };
++    serde_json::from_str(&contents).unwrap_or_default()
++}
++
++/// 读取自定义名称。
++pub fn load_names() -> ProjectNames {
++    load_names_from(&names_file_path())
++}
++
++/// 写入指定文件；失败时静默忽略，不影响使用。
++pub fn save_names_to(path: &Path, names: &ProjectNames) {
++    let Ok(contents) = serde_json::to_string_pretty(names) else {
++        return;
++    };
++    let _ = std::fs::write(path, contents);
++}
++
++/// 写回自定义名称。
++pub fn save_names(names: &ProjectNames) {
++    save_names_to(&names_file_path(), names);
++}
++
++/// 重命名弹窗：单行输入框，回车保存，Esc 取消；保存空名称即恢复默认名称。
++pub struct RenameProjectModal {
++    key: String,
++    editor: Entity<Editor>,
++}
++
++impl EventEmitter<DismissEvent> for RenameProjectModal {}
++impl ModalView for RenameProjectModal {}
++
++impl Focusable for RenameProjectModal {
++    fn focus_handle(&self, cx: &App) -> gpui::FocusHandle {
++        self.editor.focus_handle(cx)
++    }
++}
++
++impl RenameProjectModal {
++    pub fn new(
++        key: String,
++        initial_name: String,
++        window: &mut Window,
++        cx: &mut Context<Self>,
++    ) -> Self {
++        let editor = cx.new(|cx| {
++            let mut editor = Editor::single_line(window, cx);
++            editor.set_placeholder_text("Project name", window, cx);
++            editor.set_text(initial_name, window, cx);
++            editor.select_all(&editor::actions::SelectAll, window, cx);
++            editor
++        });
++        Self { key, editor }
++    }
++
++    fn cancel(&mut self, _: &menu::Cancel, _window: &mut Window, cx: &mut Context<Self>) {
++        cx.emit(DismissEvent);
++    }
++
++    fn confirm(&mut self, _: &menu::Confirm, _window: &mut Window, cx: &mut Context<Self>) {
++        let name = self.editor.read(cx).text(cx);
++        let mut names = load_names();
++        set_name(&mut names, &self.key, &name);
++        save_names(&names);
++        cx.emit(DismissEvent);
++    }
++}
++
++impl Render for RenameProjectModal {
++    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
++        let theme = cx.theme();
++
++        v_flex()
++            .key_context("ZedgRenameProjectModal")
++            .on_action(cx.listener(Self::cancel))
++            .on_action(cx.listener(Self::confirm))
++            .elevation_3(cx)
++            .w_96()
++            .overflow_hidden()
++            .child(
++                div()
++                    .p_2()
++                    .border_b_1()
++                    .border_color(theme.colors().border_variant)
++                    .child(self.editor.clone()),
++            )
++            .child(
++                h_flex()
++                    .bg(theme.colors().editor_background)
++                    .rounded_b_sm()
++                    .w_full()
++                    .p_2()
++                    .child(
++                        Label::new("Enter a new name. Leave empty to restore the default.")
++                            .color(Color::Muted)
++                            .size(LabelSize::Small),
++                    ),
++            )
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn key_includes_remote_host_and_all_paths() {
++        let paths = vec!["/a".to_string(), "/b".to_string()];
++        assert_eq!(project_key_from(&paths, None), "/a\n/b");
++        assert_eq!(project_key_from(&paths, Some("h")), "h::/a\n/b");
++    }
++
++    #[test]
++    fn set_name_trims_and_empty_restores_default() {
++        let mut names = ProjectNames::new();
++        set_name(&mut names, "/a", "  My App ");
++        assert_eq!(names.get("/a").map(String::as_str), Some("My App"));
++        set_name(&mut names, "/a", "   ");
++        assert!(names.is_empty());
++    }
++
++    #[test]
++    fn names_round_trip_through_disk() {
++        let dir = std::env::temp_dir().join(format!("zedg-names-{}", std::process::id()));
++        std::fs::create_dir_all(&dir).unwrap();
++        let file = dir.join(NAMES_FILE_NAME);
++        let mut names = ProjectNames::new();
++        set_name(&mut names, "/a", "A");
++        save_names_to(&file, &names);
++        assert_eq!(load_names_from(&file), names);
++        std::fs::write(&file, "not json").unwrap();
++        assert!(load_names_from(&file).is_empty());
++        assert!(load_names_from(&dir.join("missing.json")).is_empty());
++        let _ = std::fs::remove_dir_all(&dir);
++    }
++}

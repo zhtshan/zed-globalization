@@ -194,6 +194,9 @@ jobs:
       - name: 应用 ZedG 功能补丁（最近项目排序）
         run: git -C zed apply "$GITHUB_WORKSPACE/patches/zedg-recent-projects-sort.patch"
 
+      - name: 应用 ZedG 功能补丁（项目重命名，依赖排序补丁，须在其后应用）
+        run: git -C zed apply "$GITHUB_WORKSPACE/patches/zedg-project-rename.patch"
+
       - name: 应用 ZedG 品牌重命名
         run: python3 scripts/rebrand.py --zed-dir zed --release-tag "${{ needs.versioning.outputs.version }}"
 
