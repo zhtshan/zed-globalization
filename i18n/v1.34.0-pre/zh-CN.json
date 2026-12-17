@@ -112611,7 +112611,9 @@
         "Error: Failed to connect to {unreachable_socket:?}": "",
         "printf x; exit 42": "",
         "{:?}: {}": "",
-        "{byte:02x}": ""
+        "{byte:02x}": "",
+        "zed-terminal-canary": "",
+        "zed-terminal-canary|{}|terminal input": ""
     },
     "zed/crates/theme_extension/src/theme_extension.rs": {
         "loading theme bytes from {theme_path:?}": "从 {theme_path:?} 加载主题字节数据",
@@ -117036,7 +117038,8 @@
         "first cleanup": "",
         "second cleanup": "",
         "v_newer.lease": "",
-        "recheck orphaned lease": ""
+        "recheck orphaned lease": "",
+        "": ""
     },
     "zed/crates/project/src/registry_npm.rs": {
         "node_modules": "",

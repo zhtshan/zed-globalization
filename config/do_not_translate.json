@@ -357461,6 +357461,11 @@
         },
         {
             "file": "zed/crates/project/src/registry_archive.rs",
+            "original": "",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/project/src/registry_archive.rs",
             "original": "/cache",
             "reason": "ai:translate-empty"
         },
@@ -405222,6 +405227,16 @@
         {
             "file": "zed/crates/remote_server/tests/command.rs",
             "original": "wrapper-secret|--acp|{}\\n",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/tests/command.rs",
+            "original": "zed-terminal-canary",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/remote_server/tests/command.rs",
+            "original": "zed-terminal-canary|{}|terminal input",
             "reason": "ai:translate-empty"
         },
         {
