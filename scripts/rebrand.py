@@ -299,7 +299,11 @@ def apply_category_2(zed_dir: Path, *, dry_run: bool = False) -> None:
         zed_dir / "crates" / "explorer_command_injector" / "AppxManifest.xml",
         zed_dir / "crates" / "explorer_command_injector" / "AppxManifest-Preview.xml",
         zed_dir / "crates" / "explorer_command_injector" / "AppxManifest-Nightly.xml",
+        # 新版上游（>= v1.34）改为模板，名称由 bundle-windows.ps1 变量注入
+        zed_dir / "crates" / "zed" / "resources" / "windows" / "AppxManifest.xml.in",
     ]
+    # 旧版与新版文件位置不同，只处理存在的文件
+    manifest_files = [p for p in manifest_files if p.exists()]
 
     replacements = [
         # Identity Name (but NOT PublisherDisplayName>Zed Industries)
