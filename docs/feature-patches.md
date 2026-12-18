@@ -11,6 +11,7 @@
 |---|---|---|
 | `zedg-recent-projects-sort.patch` | 上游 `v1.29.1-pre`（`v1.28.x` 及更早不再兼容） | 侧边栏「最近项目」弹窗的排序（自动排序 + 右键手动排序）；标题栏项目弹窗「This Window」项目悬停时的置顶/上移/下移按钮（置顶可多个、再点取消，状态存于配置目录 `zedg-pinned-project-groups.json`；新打开的项目排在置顶项之后） |
 | `zedg-project-rename.patch` | 同上；**依赖排序补丁，须在其后应用** | 标题栏项目弹窗「This Window」项目悬停时的重命名按钮（点击后在列表行内直接编辑：回车保存、Esc 取消、失焦保存）；对话线程侧边栏项目标题「…」菜单的「Rename Project」同样可行内重命名；左上角标题栏、对话线程侧边栏的项目名同步显示自定义名称（只改显示名，名称存于配置目录 `zedg-project-names.json`；留空恢复默认） |
+| `zedg-sidebar-new-thread-menu.patch` | 上游 `v1.34.0-pre`；**依赖项目重命名补丁，须在其后应用** | 对话线程侧边栏项目标题的「+」点击后弹出菜单，提供 Zed Agent / Terminal / 外部 Agent（如 Claude Agent）/ 「Add More Agents」（与对话窗口右上角「+」一致；终端项仅在项目支持终端时显示；外部 Agent 仅在项目已打开时列出）；补丁同时触及 `crates/agent_ui/src/agent_ui.rs`（`NewExternalAgentThread.agent` 改为 `pub`）和 `agent_panel.rs`（新增 `new_native_agent_thread`，保证点 Zed Agent 时重置为原生 Agent）；项目有多个已打开工作区时，菜单后续仍保留「New Thread In…」及新建 worktree 子菜单 |
 
 排序补丁触及 9 个文件（可用下面的命令核对）：
 

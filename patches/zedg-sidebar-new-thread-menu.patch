@@ -1,0 +1,312 @@
+diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
+index 18e8f8c..fb12514 100644
+--- a/crates/agent_ui/src/agent_panel.rs
++++ b/crates/agent_ui/src/agent_panel.rs
+@@ -2070,6 +2070,17 @@ impl AgentPanel {
+         self.activate_new_thread(true, AgentThreadSource::AgentPanel, window, cx);
+     }
+ 
++    /// ZedG: 侧边栏「+」菜单的 Zed Agent 项：强制选中原生 Agent 后新建线程。
++    pub fn new_native_agent_thread(
++        &mut self,
++        source: AgentThreadSource,
++        window: &mut Window,
++        cx: &mut Context<Self>,
++    ) {
++        self.selected_agent = Agent::NativeAgent;
++        self.activate_new_thread(true, source, window, cx);
++    }
++
+     fn set_selected_agent_and_persist(&mut self, agent: Agent, cx: &mut Context<Self>) {
+         if self.selected_agent != agent {
+             self.selected_agent = agent.clone();
+diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
+index 241d24a..ccb54a4 100644
+--- a/crates/agent_ui/src/agent_ui.rs
++++ b/crates/agent_ui/src/agent_ui.rs
+@@ -466,7 +466,7 @@ pub struct NewThread;
+ pub struct NewExternalAgentThread {
+     /// The agent id to use for the conversation.
+     #[serde(deserialize_with = "deserialize_external_agent_id")]
+-    agent: AgentId,
++    pub agent: AgentId,
+ }
+ 
+ fn deserialize_external_agent_id<'de, D>(deserializer: D) -> Result<AgentId, D::Error>
+diff --git a/crates/sidebar/src/sidebar.rs b/crates/sidebar/src/sidebar.rs
+index 04b6eee..01c7ce9 100644
+--- a/crates/sidebar/src/sidebar.rs
++++ b/crates/sidebar/src/sidebar.rs
+@@ -18,9 +18,10 @@ use agent_ui::threads_archive_view::{
+ };
+ use agent_ui::{
+     AcpThreadImportOnboarding, Agent, AgentPanel, AgentPanelEvent, AgentThreadSource,
+-    ArchiveSelectedThread, CrossChannelImportOnboarding, DEFAULT_THREAD_TITLE, NewTerminalThread,
+-    NewThread, RenameSelectedThread, TerminalId, ThreadId, ThreadImportModal,
+-    ThreadTitleRegenerationResult, channels_with_threads, import_threads_from_other_channels,
++    ArchiveSelectedThread, CrossChannelImportOnboarding, DEFAULT_THREAD_TITLE,
++    NewExternalAgentThread, NewTerminalThread, NewThread, RenameSelectedThread, TerminalId,
++    ThreadId, ThreadImportModal, ThreadTitleRegenerationResult, channels_with_threads,
++    import_threads_from_other_channels,
+ };
+ use agent_ui::{MessageEditorEvent, StateChange, thread_worktree_archive};
+ use chrono::{DateTime, Utc};
+@@ -119,6 +120,7 @@ enum SerializedSidebarView {
+ #[derive(Clone, Copy)]
+ enum NewEntryTarget {
+     LastCreatedKind,
++    Thread,
+     Terminal,
+ }
+ 
+@@ -1581,6 +1583,9 @@ impl Sidebar {
+             let workspace = task.await?;
+             this.update_in(cx, |this, window, cx| match target {
+                 NewEntryTarget::LastCreatedKind => this.create_new_entry(&workspace, window, cx),
++                NewEntryTarget::Thread => {
++                    this.create_new_thread_with(&workspace, Some(Agent::NativeAgent), window, cx)
++                }
+                 NewEntryTarget::Terminal => this.create_new_terminal(&workspace, window, cx),
+             })?;
+             anyhow::Ok(())
+@@ -2823,29 +2828,6 @@ impl Sidebar {
+             })
+             .unwrap_or_default();
+ 
+-        if open_workspaces.is_empty() {
+-            let key = key.clone();
+-            return button
+-                .tooltip(move |_, cx| {
+-                    Tooltip::for_action_in("Start New Agent Thread", &NewThread, &focus_handle, cx)
+-                })
+-                .on_click(cx.listener(move |this, _, window, cx| {
+-                    this.set_group_expanded(&key, true, cx);
+-                    this.selection = None;
+-                    if let Some(workspace) = this.workspace_for_group(&key, cx) {
+-                        this.create_new_entry(&workspace, window, cx);
+-                    } else {
+-                        this.open_workspace_and_create_entry(
+-                            &key,
+-                            NewEntryTarget::LastCreatedKind,
+-                            window,
+-                            cx,
+-                        );
+-                    }
+-                }))
+-                .into_any_element();
+-        }
+-
+         let this = cx.weak_entity();
+         let key = key.clone();
+ 
+@@ -2884,17 +2866,160 @@ impl Sidebar {
+                 .map(|workspace| workspace_menu_worktree_labels(workspace, cx))
+                 .collect();
+ 
++            // ZedG: 与对话窗口右上角「+」一致，先给出 Zed Agent / Terminal 两个选项。
++            let supports_terminal = this
++                .read_with(cx, |sidebar, cx| {
++                    sidebar
++                        .workspace_for_group(&key, cx)
++                        .and_then(|workspace| workspace.read(cx).panel::<AgentPanel>(cx))
++                        .map(|panel| panel.read(cx).supports_terminal(cx))
++                })
++                .ok()
++                .flatten()
++                .unwrap_or(true);
++            let (external_agents, is_via_collab) = this
++                .read_with(cx, |sidebar, cx| {
++                    let workspace = sidebar.workspace_for_group(&key, cx)?;
++                    let project = workspace.read(cx).project().clone();
++                    let project = project.read(cx);
++                    let store = project.agent_server_store().read(cx);
++                    let registry = AgentRegistryStore::try_global(cx);
++                    let registry = registry.as_ref().map(|registry| registry.read(cx));
++                    let agents = store
++                        .external_agents()
++                        .map(|agent_id| {
++                            let name = store
++                                .agent_display_name(agent_id)
++                                .or_else(|| {
++                                    registry
++                                        .and_then(|registry| registry.agent(agent_id))
++                                        .map(|agent| agent.name().clone())
++                                })
++                                .unwrap_or_else(|| agent_id.0.clone());
++                            let icon = store.agent_icon(agent_id).or_else(|| {
++                                registry
++                                    .and_then(|registry| registry.agent(agent_id))
++                                    .and_then(|agent| agent.icon_path().cloned())
++                            });
++                            (agent_id.clone(), name, icon)
++                        })
++                        .sorted_unstable_by_key(|(_, name, _)| name.to_lowercase())
++                        .collect::<Vec<_>>();
++                    Some((agents, project.is_via_collab()))
++                })
++                .ok()
++                .flatten()
++                .unwrap_or_default();
++            let listed_workspaces = if open_workspaces.len() > 1 {
++                open_workspaces.len()
++            } else {
++                0
++            };
++
+             Some(ContextMenu::build(
+                 window,
+                 cx,
+                 move |mut menu, _window, cx| {
+-                    menu = menu.header("New Thread In…");
++                    let new_entry_handler = |target: NewEntryTarget| {
++                        let this = this.clone();
++                        let key = key.clone();
++                        move |window: &mut Window, cx: &mut App| {
++                            this.update(cx, |sidebar, cx| {
++                                sidebar.set_group_expanded(&key, true, cx);
++                                sidebar.selection = None;
++                                if let Some(workspace) = sidebar.workspace_for_group(&key, cx) {
++                                    match target {
++                                        NewEntryTarget::Terminal => {
++                                            sidebar.create_new_terminal(&workspace, window, cx)
++                                        }
++                                        NewEntryTarget::Thread => sidebar.create_new_thread_with(
++                                            &workspace,
++                                            Some(Agent::NativeAgent),
++                                            window,
++                                            cx,
++                                        ),
++                                        NewEntryTarget::LastCreatedKind => {
++                                            sidebar.create_new_thread(&workspace, window, cx)
++                                        }
++                                    }
++                                } else {
++                                    sidebar
++                                        .open_workspace_and_create_entry(&key, target, window, cx);
++                                }
++                            })
++                            .ok();
++                        }
++                    };
++                    menu = menu.item(
++                        ContextMenuEntry::new("Zed Agent")
++                            .icon(IconName::ZedAgent)
++                            .icon_color(Color::Muted)
++                            .handler(new_entry_handler(NewEntryTarget::Thread)),
++                    );
++                    if supports_terminal {
++                        menu = menu.item(
++                            ContextMenuEntry::new("Terminal")
++                                .icon(IconName::Terminal)
++                                .icon_color(Color::Muted)
++                                .handler(new_entry_handler(NewEntryTarget::Terminal)),
++                        );
++                    }
++                    if !external_agents.is_empty() {
++                        menu = menu.separator().header("External Agents");
++                    }
++                    for (agent_id, name, icon) in external_agents {
++                        let mut entry = ContextMenuEntry::new(name);
++                        entry = match icon {
++                            Some(icon) => entry.custom_icon_svg(icon),
++                            None => entry.icon(IconName::Sparkle),
++                        };
++                        menu = menu.item(
++                            entry
++                                .icon_color(Color::Muted)
++                                .disabled(is_via_collab)
++                                .handler({
++                                    let this = this.clone();
++                                    let key = key.clone();
++                                    move |window, cx| {
++                                        this.update(cx, |sidebar, cx| {
++                                            sidebar.set_group_expanded(&key, true, cx);
++                                            sidebar.selection = None;
++                                            if let Some(workspace) =
++                                                sidebar.workspace_for_group(&key, cx)
++                                            {
++                                                sidebar.create_new_thread_with(
++                                                    &workspace,
++                                                    Some(Agent::Custom {
++                                                        id: agent_id.clone(),
++                                                    }),
++                                                    window,
++                                                    cx,
++                                                );
++                                            }
++                                        })
++                                        .ok();
++                                    }
++                                }),
++                        );
++                    }
++                    menu = menu.separator().item(
++                        ContextMenuEntry::new("Add More Agents")
++                            .icon(IconName::Plus)
++                            .icon_color(Color::Muted)
++                            .handler(|window, cx| {
++                                window.dispatch_action(Box::new(zed_actions::AcpRegistry), cx)
++                            }),
++                    );
++                    if listed_workspaces > 0 {
++                        menu = menu.separator().header("New Thread In…");
++                    }
+ 
+                     for (workspace_index, (workspace, labels)) in open_workspaces
+                         .iter()
+                         .cloned()
+                         .zip(workspace_labels.iter().cloned())
+                         .enumerate()
++                        .take(listed_workspaces)
+                     {
+                         let is_active_workspace = active_workspace.as_ref() == Some(&workspace);
+                         let tooltip = root_paths_tooltip(&workspace.read(cx).root_paths(cx));
+@@ -2938,7 +3063,7 @@ impl Sidebar {
+                                     this.update(cx, |sidebar, cx| {
+                                         sidebar.set_group_expanded(&key, true, cx);
+                                         sidebar.selection = None;
+-                                        sidebar.create_new_entry(&workspace, window, cx);
++                                        sidebar.create_new_thread(&workspace, window, cx);
+                                     })
+                                     .ok();
+                                 }
+@@ -7445,6 +7570,16 @@ impl Sidebar {
+         workspace: &Entity<Workspace>,
+         window: &mut Window,
+         cx: &mut Context<Self>,
++    ) {
++        self.create_new_thread_with(workspace, None, window, cx);
++    }
++
++    fn create_new_thread_with(
++        &mut self,
++        workspace: &Entity<Workspace>,
++        agent: Option<Agent>,
++        window: &mut Window,
++        cx: &mut Context<Self>,
+     ) {
+         if workspace_path_list(workspace, cx).paths().is_empty() {
+             return;
+@@ -7461,7 +7596,21 @@ impl Sidebar {
+         let draft_id = workspace.update(cx, |workspace, cx| {
+             let panel = workspace.panel::<AgentPanel>(cx)?;
+             let draft_id = panel.update(cx, |panel, cx| {
+-                panel.activate_new_thread(true, AgentThreadSource::Sidebar, window, cx);
++                match agent {
++                    Some(Agent::Custom { id }) => {
++                        panel.new_external_agent_thread(
++                            &NewExternalAgentThread { agent: id },
++                            window,
++                            cx,
++                        );
++                    }
++                    Some(_) => {
++                        panel.new_native_agent_thread(AgentThreadSource::Sidebar, window, cx);
++                    }
++                    None => {
++                        panel.activate_new_thread(true, AgentThreadSource::Sidebar, window, cx);
++                    }
++                }
+                 panel.active_thread_id(cx)
+             });
+             workspace.focus_panel::<AgentPanel>(window, cx);

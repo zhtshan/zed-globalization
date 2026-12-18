@@ -268,8 +268,8 @@ jobs:
 
           # 应用 ZedG 功能补丁，确保新增界面文案能被提取翻译
           # 用绝对路径：上方增量分支可能已 cd zed，相对路径会失效
-          # 顺序固定：项目重命名补丁依赖排序补丁
-          for name in zedg-recent-projects-sort zedg-project-rename; do
+          # 顺序固定：项目重命名补丁依赖排序补丁，新建线程菜单补丁依赖项目重命名补丁
+          for name in zedg-recent-projects-sort zedg-project-rename zedg-sidebar-new-thread-menu; do
             if git -C "$GITHUB_WORKSPACE/zed" apply "$GITHUB_WORKSPACE/patches/$name.patch"; then
               echo "ZedG 功能补丁应用成功: $name"
             else
@@ -367,7 +367,7 @@ jobs:
           import re
 
           patch_files = []
-          for patch_path in (Path(f"patches/{n}.patch") for n in ("zedg-recent-projects-sort", "zedg-project-rename")):
+          for patch_path in (Path(f"patches/{n}.patch") for n in ("zedg-recent-projects-sort", "zedg-project-rename", "zedg-sidebar-new-thread-menu")):
               for line in patch_path.read_text(encoding="utf-8").splitlines():
                   m = re.match(r"^diff --git a/(\S+) b/(\S+)$", line)
                   if m and m.group(1).startswith("crates/") and m.group(1).endswith(".rs"):
