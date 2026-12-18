@@ -19297,7 +19297,7 @@
         "zedg_move_project_group_down": "",
         "éx": "",
         "Rename Project": "重命名项目",
-        "Unpin": "取消固定",
+        "Unpin": "取消置顶",
         "Project name": "项目名称"
     },
     "zed/crates/recent_projects/src/remote_connections.rs": {
