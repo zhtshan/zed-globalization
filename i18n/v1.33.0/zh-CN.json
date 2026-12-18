@@ -18987,7 +18987,10 @@
         "zedg_move_project_group_down": "",
         "éx": "",
         "zedg_rename_project_group": "",
-        "Rename Project": "重命名项目"
+        "Rename Project": "重命名项目",
+        "a, b": "",
+        "Unpin": "取消置顶",
+        "Project name": "项目名称"
     },
     "zed/crates/recent_projects/src/remote_connections.rs": {
         "fetching remote workspace position from db": "正在从数据库获取远程工作区位置",
@@ -114557,6 +114560,20 @@
         "   ": "",
         "zedg-names-{}": "",
         "A": "",
+        "not json": "",
+        "missing.json": ""
+    },
+    "zed/crates/workspace/src/zedg_pinned_groups.rs": {
+        "zedg-pinned-project-groups.json": "",
+        "\\n": "",
+        "{host}::{joined}": "",
+        "test-support": "",
+        "/a": "",
+        "/b": "",
+        "/a\\n/b": "",
+        "h": "",
+        "h::/a\\n/b": "",
+        "zedg-pinned-{}": "",
         "not json": "",
         "missing.json": ""
     }

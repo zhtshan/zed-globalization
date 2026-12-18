@@ -389991,6 +389991,11 @@
         },
         {
             "file": "zed/crates/recent_projects/src/recent_projects.rs",
+            "original": "a, b",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/recent_projects.rs",
             "original": "actions-menu-popover",
             "reason": "rule:identifier"
         },
@@ -506793,6 +506798,66 @@
             "file": "zed/crates/workspace/src/workspace_settings.rs",
             "original": "macos",
             "reason": "ai:api_identifier"
+        },
+        {
+            "file": "zed/crates/workspace/src/zedg_pinned_groups.rs",
+            "original": "/a",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/zedg_pinned_groups.rs",
+            "original": "/a\\n/b",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/zedg_pinned_groups.rs",
+            "original": "/b",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/zedg_pinned_groups.rs",
+            "original": "\\n",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/zedg_pinned_groups.rs",
+            "original": "h",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/zedg_pinned_groups.rs",
+            "original": "h::/a\\n/b",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/zedg_pinned_groups.rs",
+            "original": "missing.json",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/zedg_pinned_groups.rs",
+            "original": "not json",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/zedg_pinned_groups.rs",
+            "original": "test-support",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/zedg_pinned_groups.rs",
+            "original": "zedg-pinned-project-groups.json",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/zedg_pinned_groups.rs",
+            "original": "zedg-pinned-{}",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/workspace/src/zedg_pinned_groups.rs",
+            "original": "{host}::{joined}",
+            "reason": "ai:translate-empty"
         },
         {
             "file": "zed/crates/worktree/src/ignore.rs",
