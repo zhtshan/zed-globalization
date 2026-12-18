@@ -391651,6 +391651,11 @@
         },
         {
             "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
+            "original": "test-support",
+            "reason": "ai:translate-empty"
+        },
+        {
+            "file": "zed/crates/recent_projects/src/zedg_project_rename.rs",
             "original": "zedg-names-{}",
             "reason": "ai:translate-empty"
         },

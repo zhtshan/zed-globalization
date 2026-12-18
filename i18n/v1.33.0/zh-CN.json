@@ -86761,7 +86761,8 @@
         "Create New Worktree in {}…": "在 {} 中创建新工作树…",
         " • ": "",
         "open-worktree": "",
-        "Switch Worktree…": "切换工作树…"
+        "Switch Worktree…": "切换工作树…",
+        "Rename Project": "重命名项目"
     },
     "zed/crates/ui/src/components/count_badge.rs": {
         "99+": "",
@@ -114561,7 +114562,8 @@
         "zedg-names-{}": "",
         "A": "",
         "not json": "",
-        "missing.json": ""
+        "missing.json": "",
+        "test-support": ""
     },
     "zed/crates/workspace/src/zedg_pinned_groups.rs": {
         "zedg-pinned-project-groups.json": "",
