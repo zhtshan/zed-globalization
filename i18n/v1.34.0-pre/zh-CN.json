@@ -88352,7 +88352,8 @@
         " • ": "",
         "open-worktree": "",
         "Switch Worktree…": "切换工作树…",
-        "action": ""
+        "action": "",
+        "Rename Project": "重命名项目"
     },
     "zed/crates/ui/src/components/count_badge.rs": {
         "99+": "",
