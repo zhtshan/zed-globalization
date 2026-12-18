@@ -5018,7 +5018,7 @@
         "Text Thread": "文本对话线程",
         "External Agents": "外部代理",
         "Codex CLI": "Codex CLI",
-        "Add More Agents": "添加更多 Agent",
+        "Add More Agents": "添加更多代理",
         "selected_agent_icon": "",
         "Selected Agent": "已选 Agent",
         "pulsating-icon": "",
@@ -86762,7 +86762,11 @@
         " • ": "",
         "open-worktree": "",
         "Switch Worktree…": "切换工作树…",
-        "Rename Project": "重命名项目"
+        "Rename Project": "重命名项目",
+        "Zed Agent": "Zed Agent",
+        "Terminal": "终端",
+        "External Agents": "外部代理",
+        "Add More Agents": "添加更多代理"
     },
     "zed/crates/ui/src/components/count_badge.rs": {
         "99+": "",
