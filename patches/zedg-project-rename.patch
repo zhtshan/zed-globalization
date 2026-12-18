@@ -1,41 +1,73 @@
 diff --git a/crates/recent_projects/src/recent_projects.rs b/crates/recent_projects/src/recent_projects.rs
-index c3f9c9f..a4e7ec6 100644
+index ecb6317..aa019cd 100644
 --- a/crates/recent_projects/src/recent_projects.rs
 +++ b/crates/recent_projects/src/recent_projects.rs
-@@ -4,6 +4,7 @@ mod remote_connections;
+@@ -4,6 +4,8 @@ mod remote_connections;
  mod remote_servers;
  pub mod sidebar_recent_projects;
  mod ssh_config;
 +mod zedg_project_rename;
++pub use zedg_project_rename::custom_name as zedg_custom_project_name;
  mod zedg_recent_sort;
  
  use std::{
-@@ -788,6 +789,8 @@ pub struct RecentProjectsDelegate {
+@@ -545,6 +547,7 @@ impl ModalView for RecentProjects {
+     ) -> workspace::DismissDecision {
+         let submenu_focused = self.picker.update(cx, |picker, cx| {
+             picker.delegate.actions_menu_handle.is_focused(window, cx)
++                || picker.delegate.zedg_rename_focused(window, cx)
+         });
+         workspace::DismissDecision::Dismiss(!submenu_focused)
+     }
+@@ -579,6 +582,7 @@ impl RecentProjects {
+                 cx.on_focus_out(&picker_focus, window, |this, _, window, cx| {
+                     let submenu_focused = this.picker.update(cx, |picker, cx| {
+                         picker.delegate.actions_menu_handle.is_focused(window, cx)
++                            || picker.delegate.zedg_rename_focused(window, cx)
+                     });
+                     if !submenu_focused {
+                         cx.emit(DismissEvent);
+@@ -788,6 +792,17 @@ pub struct RecentProjectsDelegate {
      focus_handle: FocusHandle,
      style: ProjectPickerStyle,
      actions_menu_handle: PopoverMenuHandle<ContextMenu>,
-+    /// ZedG：项目自定义显示名（key 见 `zedg_project_rename::project_key_from`）。
-+    zedg_project_names: zedg_project_rename::ProjectNames,
++    /// ZedG：正在行内重命名的项目组。
++    zedg_renaming: Option<ZedgInlineRename>,
++}
++
++/// ZedG：行内重命名状态。
++struct ZedgInlineRename {
++    group_key: ProjectGroupKey,
++    rename_key: String,
++    initial_name: String,
++    editor: Entity<editor::Editor>,
++    _focus_out: Subscription,
  }
  
  impl RecentProjectsDelegate {
-@@ -813,6 +816,7 @@ impl RecentProjectsDelegate {
+@@ -813,6 +828,7 @@ impl RecentProjectsDelegate {
              focus_handle,
              style,
              actions_menu_handle: PopoverMenuHandle::default(),
-+            zedg_project_names: zedg_project_rename::load_names(),
++            zedg_renaming: None,
          }
      }
  
-@@ -1289,9 +1293,23 @@ impl PickerDelegate for RecentProjectsDelegate {
+@@ -1036,6 +1052,8 @@ impl PickerDelegate for RecentProjectsDelegate {
+     }
+ 
+     fn confirm(&mut self, secondary: bool, window: &mut Window, cx: &mut Context<Picker<Self>>) {
++        // ZedG：编辑名称时点击了其它项目行，先保存名称
++        self.zedg_finish_rename(true, window, cx);
+         match self.filtered_entries.get(self.selected_index) {
+             Some(ProjectPickerEntry::OpenFolder { index, .. }) => {
+                 let Some(folder) = self.open_folders.get(*index) else {
+@@ -1289,9 +1307,22 @@ impl PickerDelegate for RecentProjectsDelegate {
                      })
                      .unzip();
  
-+                let zedg_rename_key = zedg_project_rename::project_key_from(
-+                    &ordered_paths,
-+                    key.host().map(|options| options.display_name()).as_deref(),
-+                );
-+                let zedg_custom_name = self.zedg_project_names.get(&zedg_rename_key).cloned();
++                let zedg_rename_key = zedg_project_rename::project_key_for_group(key);
++                let zedg_custom_name = zedg_project_rename::custom_name(key, cx);
 +                let match_label = match &zedg_custom_name {
 +                    Some(name) => HighlightedMatch {
 +                        text: name.clone(),
@@ -45,6 +77,8 @@ index c3f9c9f..a4e7ec6 100644
 +                    None => HighlightedMatch::join(match_labels.into_iter(), ", "),
 +                };
 +
++                // ZedG：重命名初始值与当前显示名一致（多目录项目为 "a, b"）
++                let zedg_display_name = match_label.text.clone();
                  let highlighted_match = HighlightedMatchWithPaths {
                      prefix: None,
 -                    match_label: HighlightedMatch::join(match_labels.into_iter(), ", "),
@@ -52,7 +86,7 @@ index c3f9c9f..a4e7ec6 100644
                      paths: path_highlights,
                      active: is_active,
                  };
-@@ -1402,6 +1420,41 @@ impl PickerDelegate for RecentProjectsDelegate {
+@@ -1420,6 +1451,27 @@ impl PickerDelegate for RecentProjectsDelegate {
                                  }),
                          )
                      })
@@ -61,46 +95,181 @@ index c3f9c9f..a4e7ec6 100644
 +                            .icon_size(IconSize::Small)
 +                            .tooltip(Tooltip::text("Rename Project"))
 +                            .on_click({
-+                                let initial_name = zedg_custom_name.clone().unwrap_or_else(|| {
-+                                    zedg_recent_sort::display_name_from(
-+                                        ordered_paths.first().map(String::as_str).unwrap_or(""),
-+                                    )
-+                                });
++                                let initial_name = zedg_display_name.clone();
 +                                let rename_key = zedg_rename_key.clone();
++                                let group_key = key.clone();
 +                                cx.listener(move |picker, _, window, cx| {
 +                                    cx.stop_propagation();
 +                                    window.prevent_default();
-+                                    let workspace = picker.delegate.workspace.clone();
-+                                    let rename_key = rename_key.clone();
-+                                    let initial_name = initial_name.clone();
-+                                    cx.emit(DismissEvent);
-+                                    window.defer(cx, move |window, cx| {
-+                                        workspace
-+                                            .update(cx, |workspace, cx| {
-+                                                workspace.toggle_modal(window, cx, |window, cx| {
-+                                                    zedg_project_rename::RenameProjectModal::new(
-+                                                        rename_key,
-+                                                        initial_name,
-+                                                        window,
-+                                                        cx,
-+                                                    )
-+                                                });
-+                                            })
-+                                            .log_err();
-+                                    });
++                                    picker.delegate.zedg_start_rename(
++                                        group_key.clone(),
++                                        rename_key.clone(),
++                                        initial_name.clone(),
++                                        window,
++                                        cx,
++                                    );
 +                                })
 +                            }),
 +                    )
                      .child(
                          IconButton::new("remove_open_project", IconName::Close)
                              .icon_size(IconSize::Small)
+@@ -1464,14 +1516,66 @@ impl PickerDelegate for RecentProjectsDelegate {
+                                 .when(show_icon, |this| {
+                                     this.child(Icon::new(icon).color(Color::Muted))
+                                 })
+-                                .child({
+-                                    let mut highlighted = highlighted_match;
+-                                    if !self.render_paths {
+-                                        highlighted.paths.clear();
++                                .map(|this| {
++                                    match self
++                                        .zedg_renaming
++                                        .as_ref()
++                                        .filter(|renaming| renaming.group_key == *key)
++                                    {
++                                        // ZedG：行内重命名，回车保存、Esc 取消、失焦保存
++                                        Some(renaming) => this.child(
++                                            div()
++                                                .flex_1()
++                                                .min_w_0()
++                                                .on_mouse_down(
++                                                    gpui::MouseButton::Left,
++                                                    |_, _, cx| cx.stop_propagation(),
++                                                )
++                                                .on_mouse_up(gpui::MouseButton::Left, |_, _, cx| {
++                                                    cx.stop_propagation()
++                                                })
++                                                .on_action(cx.listener(
++                                                    |picker, _: &menu::Confirm, window, cx| {
++                                                        picker
++                                                            .delegate
++                                                            .zedg_finish_rename(true, window, cx);
++                                                    },
++                                                ))
++                                                .on_action(cx.listener(
++                                                    |picker, _: &menu::Cancel, window, cx| {
++                                                        picker
++                                                            .delegate
++                                                            .zedg_finish_rename(false, window, cx);
++                                                    },
++                                                ))
++                                                .on_action(|_: &menu::SelectNext, _, _| {})
++                                                .on_action(|_: &menu::SelectPrevious, _, _| {})
++                                                // 编辑时屏蔽弹窗级快捷键，避免误删/误开项目；
++                                                // shift-退格 还原为普通退格
++                                                .on_action(|_: &RemoveSelected, window, cx| {
++                                                    window.dispatch_action(
++                                                        Box::new(editor::actions::Backspace),
++                                                        cx,
++                                                    );
++                                                })
++                                                .on_action(|_: &ToggleActionsMenu, _, _| {})
++                                                .on_action(|_: &AddToWorkspace, _, _| {})
++                                                .on_action(
++                                                    |_: &workspace::AddFolderToProject, _, _| {},
++                                                )
++                                                .child(renaming.editor.clone()),
++                                        ),
++                                        None => this
++                                            .child({
++                                                let mut highlighted = highlighted_match;
++                                                if !self.render_paths {
++                                                    highlighted.paths.clear();
++                                                }
++                                                highlighted.render(window, cx)
++                                            })
++                                            .tooltip(Tooltip::text(tooltip_path)),
+                                     }
+-                                    highlighted.render(window, cx)
+-                                })
+-                                .tooltip(Tooltip::text(tooltip_path)),
++                                }),
+                         )
+                         .end_slot(secondary_actions)
+                         .show_end_slot_on_hover()
+@@ -2412,6 +2516,74 @@ impl RecentProjectsDelegate {
+         self.window_project_groups.retain(|k| k != &key);
+     }
+ 
++    /// ZedG：开始行内重命名：名称位置换成输入框并聚焦，全选当前名称。
++    fn zedg_start_rename(
++        &mut self,
++        group_key: ProjectGroupKey,
++        rename_key: String,
++        initial_name: String,
++        window: &mut Window,
++        cx: &mut Context<Picker<Self>>,
++    ) {
++        // 正在编辑另一项时先保存它
++        self.zedg_finish_rename(true, window, cx);
++        let editor = cx.new(|cx| {
++            let mut editor = editor::Editor::single_line(window, cx);
++            editor.set_placeholder_text("Project name", window, cx);
++            editor.set_text(initial_name.clone(), window, cx);
++            editor.select_all(&editor::actions::SelectAll, window, cx);
++            editor
++        });
++        let editor_focus = editor.focus_handle(cx);
++        // 失焦即保存（例如点击了弹窗外部）
++        let focus_out = cx.on_focus_out(&editor_focus, window, |picker, _, window, cx| {
++            picker.delegate.zedg_finish_rename(true, window, cx);
++        });
++        self.zedg_renaming = Some(ZedgInlineRename {
++            group_key,
++            rename_key,
++            initial_name,
++            editor,
++            _focus_out: focus_out,
++        });
++        window.focus(&editor_focus, cx);
++        cx.notify();
++    }
++
++    /// ZedG：结束行内重命名；`save` 为 false 时放弃修改。
++    fn zedg_finish_rename(
++        &mut self,
++        save: bool,
++        window: &mut Window,
++        cx: &mut Context<Picker<Self>>,
++    ) {
++        let Some(renaming) = self.zedg_renaming.take() else {
++            return;
++        };
++        if save {
++            let name = renaming.editor.read(cx).text(cx);
++            // 名称未改动时不写入，避免把默认名固化为自定义名
++            if name.trim() != renaming.initial_name.trim() {
++                zedg_project_rename::save_custom_name(&renaming.rename_key, &name, cx);
++            }
++        }
++        if renaming.editor.focus_handle(cx).is_focused(window) {
++            // 回车 / Esc：焦点回到搜索框，弹窗保持打开
++            window.focus(&self.focus_handle, cx);
++        } else if !self.focus_handle.is_focused(window) {
++            // 焦点已移出弹窗：关闭弹窗
++            cx.emit(DismissEvent);
++        }
++        cx.notify();
++    }
++
++    /// ZedG：行内重命名输入框是否持有焦点（弹窗据此判断失焦时不关闭）。
++    fn zedg_rename_focused(&self, window: &Window, cx: &App) -> bool {
++        self.zedg_renaming
++            .as_ref()
++            .is_some_and(|renaming| renaming.editor.focus_handle(cx).is_focused(window))
++    }
++
+     /// ZedG：调整「当前窗口」项目组的顺序（同步到 MultiWorkspace，侧边栏顺序随之变化并持久化）。
+     ///
+     /// `PinToTop` 为切换：未置顶则置顶并移到最前；已置顶则取消置顶并移到置顶块之后。
 diff --git a/crates/recent_projects/src/zedg_project_rename.rs b/crates/recent_projects/src/zedg_project_rename.rs
 new file mode 100644
-index 0000000..7251ca0
+index 0000000..1df5a7e
 --- /dev/null
 +++ b/crates/recent_projects/src/zedg_project_rename.rs
-@@ -0,0 +1,189 @@
-+//! ZedG 扩展：标题栏项目弹窗「This Window」项目的重命名。
+@@ -0,0 +1,149 @@
++//! ZedG 扩展：标题栏项目弹窗「This Window」项目的重命名（在列表行内直接编辑）。
 +//!
 +//! 只修改显示名，不改动磁盘目录。自定义名称保存在 Zed 配置目录下的 `zedg-project-names.json`，
 +//! 内容是 `项目 key -> 显示名` 的映射。
@@ -110,13 +279,9 @@ index 0000000..7251ca0
 +    path::{Path, PathBuf},
 +};
 +
-+use editor::Editor;
-+use gpui::{DismissEvent, Entity, EventEmitter, Focusable};
-+use ui::{
-+    ActiveTheme, App, Color, Context, IntoElement, Label, LabelCommon, LabelSize, ParentElement,
-+    Render, Styled, Window, div, h_flex, prelude::*, v_flex,
-+};
-+use workspace::ModalView;
++use gpui::{App, Global};
++use util::paths::PathExt;
++use workspace::ProjectGroupKey;
 +
 +/// 名称文件名（位于 Zed 配置目录）。
 +pub const NAMES_FILE_NAME: &str = "zedg-project-names.json";
@@ -133,6 +298,40 @@ index 0000000..7251ca0
 +        Some(host) => format!("{host}::{joined}"),
 +        None => joined,
 +    }
++}
++
++/// 由项目组 key 计算项目 key（与标题栏、项目弹窗共用，保证一致）。
++pub fn project_key_for_group(key: &ProjectGroupKey) -> String {
++    let paths: Vec<String> = key
++        .path_list()
++        .ordered_paths()
++        .map(|p| p.compact().to_string_lossy().to_string())
++        .collect();
++    project_key_from(
++        &paths,
++        key.host().map(|options| options.display_name()).as_deref(),
++    )
++}
++
++/// 进程内缓存的自定义名称：首次访问时从磁盘加载，重命名后同步更新，
++/// 避免标题栏每帧渲染都读文件。
++struct GlobalProjectNames(ProjectNames);
++
++impl Default for GlobalProjectNames {
++    fn default() -> Self {
++        Self(load_names())
++    }
++}
++
++impl Global for GlobalProjectNames {}
++
++/// 查询项目组的自定义显示名。
++pub fn custom_name(key: &ProjectGroupKey, cx: &mut App) -> Option<String> {
++    let rename_key = project_key_for_group(key);
++    cx.default_global::<GlobalProjectNames>()
++        .0
++        .get(&rename_key)
++        .cloned()
 +}
 +
 +/// 设置自定义名称；去除首尾空白后为空则恢复默认名称（删除记录）。
@@ -176,82 +375,12 @@ index 0000000..7251ca0
 +    save_names_to(&names_file_path(), names);
 +}
 +
-+/// 重命名弹窗：单行输入框，回车保存，Esc 取消；保存空名称即恢复默认名称。
-+pub struct RenameProjectModal {
-+    key: String,
-+    editor: Entity<Editor>,
-+}
-+
-+impl EventEmitter<DismissEvent> for RenameProjectModal {}
-+impl ModalView for RenameProjectModal {}
-+
-+impl Focusable for RenameProjectModal {
-+    fn focus_handle(&self, cx: &App) -> gpui::FocusHandle {
-+        self.editor.focus_handle(cx)
-+    }
-+}
-+
-+impl RenameProjectModal {
-+    pub fn new(
-+        key: String,
-+        initial_name: String,
-+        window: &mut Window,
-+        cx: &mut Context<Self>,
-+    ) -> Self {
-+        let editor = cx.new(|cx| {
-+            let mut editor = Editor::single_line(window, cx);
-+            editor.set_placeholder_text("Project name", window, cx);
-+            editor.set_text(initial_name, window, cx);
-+            editor.select_all(&editor::actions::SelectAll, window, cx);
-+            editor
-+        });
-+        Self { key, editor }
-+    }
-+
-+    fn cancel(&mut self, _: &menu::Cancel, _window: &mut Window, cx: &mut Context<Self>) {
-+        cx.emit(DismissEvent);
-+    }
-+
-+    fn confirm(&mut self, _: &menu::Confirm, _window: &mut Window, cx: &mut Context<Self>) {
-+        let name = self.editor.read(cx).text(cx);
-+        let mut names = load_names();
-+        set_name(&mut names, &self.key, &name);
-+        save_names(&names);
-+        cx.emit(DismissEvent);
-+    }
-+}
-+
-+impl Render for RenameProjectModal {
-+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-+        let theme = cx.theme();
-+
-+        v_flex()
-+            .key_context("ZedgRenameProjectModal")
-+            .on_action(cx.listener(Self::cancel))
-+            .on_action(cx.listener(Self::confirm))
-+            .elevation_3(cx)
-+            .w_96()
-+            .overflow_hidden()
-+            .child(
-+                div()
-+                    .p_2()
-+                    .border_b_1()
-+                    .border_color(theme.colors().border_variant)
-+                    .child(self.editor.clone()),
-+            )
-+            .child(
-+                h_flex()
-+                    .bg(theme.colors().editor_background)
-+                    .rounded_b_sm()
-+                    .w_full()
-+                    .p_2()
-+                    .child(
-+                        Label::new("Enter a new name. Leave empty to restore the default.")
-+                            .color(Color::Muted)
-+                            .size(LabelSize::Small),
-+                    ),
-+            )
-+    }
++/// 保存自定义名称（空名称恢复默认），并刷新所有窗口使标题栏立即更新。
++pub fn save_custom_name(rename_key: &str, name: &str, cx: &mut App) {
++    let names = &mut cx.default_global::<GlobalProjectNames>().0;
++    set_name(names, rename_key, name);
++    save_names(names);
++    cx.refresh_windows();
 +}
 +
 +#[cfg(test)]
@@ -289,3 +418,22 @@ index 0000000..7251ca0
 +        let _ = std::fs::remove_dir_all(&dir);
 +    }
 +}
+diff --git a/crates/title_bar/src/title_bar.rs b/crates/title_bar/src/title_bar.rs
+index 4295f3c..b6d35a4 100644
+--- a/crates/title_bar/src/title_bar.rs
++++ b/crates/title_bar/src/title_bar.rs
+@@ -325,6 +325,14 @@ impl Render for TitleBar {
+             }
+         }
+ 
++        // ZedG：项目自定义显示名优先（见 recent_projects::zedg_project_rename）
++        if project_name.is_some() {
++            let group_key = self.project.read(cx).project_group_key(cx);
++            if let Some(name) = recent_projects::zedg_custom_project_name(&group_key, cx) {
++                project_name = Some(SharedString::from(name));
++            }
++        }
++
+         children.push(
+             h_flex()
+                 .h_full()

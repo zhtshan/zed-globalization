@@ -9,19 +9,23 @@
 
 | 补丁 | 基线版本 | 功能 |
 |---|---|---|
-| `zedg-recent-projects-sort.patch` | 上游 `v1.29.1-pre`（`v1.28.x` 及更早不再兼容） | 侧边栏「最近项目」弹窗的排序（自动排序 + 右键手动排序）；标题栏项目弹窗「This Window」项目悬停时的置顶/上移/下移按钮 |
-| `zedg-project-rename.patch` | 同上；**依赖排序补丁，须在其后应用** | 标题栏项目弹窗「This Window」项目悬停时的重命名按钮（只改显示名，名称存于配置目录 `zedg-project-names.json`；留空恢复默认） |
+| `zedg-recent-projects-sort.patch` | 上游 `v1.29.1-pre`（`v1.28.x` 及更早不再兼容） | 侧边栏「最近项目」弹窗的排序（自动排序 + 右键手动排序）；标题栏项目弹窗「This Window」项目悬停时的置顶/上移/下移按钮（置顶可多个、再点取消，状态存于配置目录 `zedg-pinned-project-groups.json`；新打开的项目排在置顶项之后） |
+| `zedg-project-rename.patch` | 同上；**依赖排序补丁，须在其后应用** | 标题栏项目弹窗「This Window」项目悬停时的重命名按钮（点击后在列表行内直接编辑：回车保存、Esc 取消、失焦保存），左上角标题栏项目名同步显示自定义名称（只改显示名，名称存于配置目录 `zedg-project-names.json`；留空恢复默认） |
 
-该补丁触及 5 个文件（可用下面的命令核对）：
+排序补丁触及 9 个文件（可用下面的命令核对）：
 
 ```bash
-grep '^diff --git' patches/*.patch
+grep '^diff --git' patches/zedg-recent-projects-sort.patch
 # 应列出：
 # a/Cargo.lock
 # a/crates/recent_projects/Cargo.toml
 # a/crates/recent_projects/src/recent_projects.rs
 # a/crates/recent_projects/src/sidebar_recent_projects.rs
 # a/crates/recent_projects/src/zedg_recent_sort.rs（新增文件）
+# a/crates/workspace/Cargo.toml
+# a/crates/workspace/src/multi_workspace.rs
+# a/crates/workspace/src/workspace.rs
+# a/crates/workspace/src/zedg_pinned_groups.rs（新增文件）
 ```
 
 ## 应用位置
@@ -58,10 +62,10 @@ git show origin/i18n:i18n/v1.28.0-pre/zh-CN.json | python3 -c "
 import json,sys
 d=json.load(sys.stdin)
 v=d.get('zed/crates/recent_projects/src/recent_projects.rs',{})
-for k in ('Pin to Top','Move Up','Move Down'):
+for k in ('Pin to Top','Unpin','Move Up','Move Down'):
     print(repr(k), '->', repr(v.get(k)))
 "
-# 期望：'Pin to Top' -> '置顶'、'Move Up' -> '上移'、'Move Down' -> '下移'
+# 期望：'Pin to Top' -> '置顶'、'Unpin' -> '取消置顶'、'Move Up' -> '上移'、'Move Down' -> '下移'
 ```
 
 注意：补丁里 `IconButton::new("zedg_pin_project_group", ...)` 这类**元素 id** 不要翻译，
@@ -121,7 +125,7 @@ CI 的多个平台构建 job 使用 `cargo build --locked`，即 Cargo.lock 必�
    rm -rf /tmp/zedg-patch-check
    git clone --depth 1 --branch v1.28.0 https://github.com/zed-industries/zed.git /tmp/zedg-patch-check
    git -C /tmp/zedg-patch-check apply --check /path/to/zed-globalization/patches/zedg-recent-projects-sort.patch
-   grep '^diff --git' /path/to/zed-globalization/patches/zedg-recent-projects-sort.patch   # 应为 5 个文件，含 Cargo.lock
+   grep '^diff --git' /path/to/zed-globalization/patches/zedg-recent-projects-sort.patch   # 应为 9 个文件，含 Cargo.lock
    ```
 
 补丁失效时 CI 会在 `git apply` 步骤直接失败，不会静默产出缺少功能的安装包。

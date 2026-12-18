@@ -1,8 +1,8 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 0404e33..285ab43 100644
+index b7fbdc6..9f3378d 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -14789,6 +14789,7 @@ dependencies = [
+@@ -15393,6 +15393,7 @@ dependencies = [
   "remote_server",
   "rpc",
   "semver",
@@ -11,10 +11,10 @@ index 0404e33..285ab43 100644
   "settings",
   "telemetry",
 diff --git a/crates/recent_projects/Cargo.toml b/crates/recent_projects/Cargo.toml
-index f4e151a..c84b7fb 100644
+index 845fc1c..e0785e3 100644
 --- a/crates/recent_projects/Cargo.toml
 +++ b/crates/recent_projects/Cargo.toml
-@@ -41,6 +41,7 @@ release_channel.workspace = true
+@@ -40,6 +40,7 @@ release_channel.workspace = true
  remote.workspace = true
  remote_connection.workspace = true
  semver.workspace = true
@@ -23,7 +23,7 @@ index f4e151a..c84b7fb 100644
  settings.workspace = true
  telemetry.workspace = true
 diff --git a/crates/recent_projects/src/recent_projects.rs b/crates/recent_projects/src/recent_projects.rs
-index 38df265..9aaa828 100644
+index fac31fc..ecb6317 100644
 --- a/crates/recent_projects/src/recent_projects.rs
 +++ b/crates/recent_projects/src/recent_projects.rs
 @@ -4,6 +4,7 @@ mod remote_connections;
@@ -34,47 +34,65 @@ index 38df265..9aaa828 100644
  
  use std::{
      path::{Path, PathBuf},
-@@ -1384,6 +1385,8 @@ impl PickerDelegate for RecentProjectsDelegate {
+@@ -1298,6 +1299,15 @@ impl PickerDelegate for RecentProjectsDelegate {
                  let project_group_key = key.clone();
                  let is_local = key.host().is_none();
                  let has_multiple_groups = self.window_project_groups.len() >= 2;
 +                let is_first = hit.candidate_id == 0;
 +                let is_last = hit.candidate_id + 1 == self.window_project_groups.len();
++                // ZedG：置顶项固定在最前，上移/下移不跨越置顶块边界。
++                // 只认最前面连续的置顶块：置顶状态全局共享，其它窗口里的顺序可能尚未归位。
++                let pinned_prefix = zedg_pinned_prefix(&self.window_project_groups);
++                let group_pinned = |ix: usize| ix < pinned_prefix;
++                let is_pinned = group_pinned(hit.candidate_id);
++                let up_disabled = is_first || (!is_pinned && group_pinned(hit.candidate_id - 1));
++                let down_disabled = is_last || (is_pinned && !group_pinned(hit.candidate_id + 1));
                  let secondary_actions = h_flex()
                      .gap_0p5()
                      .when(is_local && has_multiple_groups, |this| {
-@@ -1416,6 +1419,75 @@ impl PickerDelegate for RecentProjectsDelegate {
+@@ -1330,6 +1340,86 @@ impl PickerDelegate for RecentProjectsDelegate {
                                  }),
                          )
                      })
 +                    .when(has_multiple_groups, |this| {
 +                        this.child(
-+                            IconButton::new("zedg_pin_project_group", IconName::Pin)
-+                                .icon_size(IconSize::Small)
-+                                .disabled(is_first)
-+                                .tooltip(Tooltip::text("Pin to Top"))
-+                                .on_click({
-+                                    let project_group_key = project_group_key.clone();
-+                                    cx.listener(move |picker, _, window, cx| {
-+                                        cx.stop_propagation();
-+                                        window.prevent_default();
-+                                        picker.delegate.zedg_move_project_group(
-+                                            project_group_key.clone(),
-+                                            zedg_recent_sort::MoveTarget::PinToTop,
-+                                            window,
-+                                            cx,
-+                                        );
-+                                        let query = picker.query(cx);
-+                                        picker.update_matches(query, window, cx);
-+                                    })
-+                                }),
++                            IconButton::new(
++                                "zedg_pin_project_group",
++                                if is_pinned {
++                                    IconName::Unpin
++                                } else {
++                                    IconName::Pin
++                                },
++                            )
++                            .icon_size(IconSize::Small)
++                            .toggle_state(is_pinned)
++                            .tooltip(Tooltip::text(if is_pinned {
++                                "Unpin"
++                            } else {
++                                "Pin to Top"
++                            }))
++                            .on_click({
++                                let project_group_key = project_group_key.clone();
++                                cx.listener(move |picker, _, window, cx| {
++                                    cx.stop_propagation();
++                                    window.prevent_default();
++                                    picker.delegate.zedg_move_project_group(
++                                        project_group_key.clone(),
++                                        zedg_recent_sort::MoveTarget::PinToTop,
++                                        window,
++                                        cx,
++                                    );
++                                    let query = picker.query(cx);
++                                    picker.update_matches(query, window, cx);
++                                })
++                            }),
 +                        )
 +                    })
 +                    .when(has_multiple_groups, |this| {
 +                        this.child(
 +                            IconButton::new("zedg_move_project_group_up", IconName::ArrowUp)
 +                                .icon_size(IconSize::Small)
-+                                .disabled(is_first)
++                                .disabled(up_disabled)
 +                                .tooltip(Tooltip::text("Move Up"))
 +                                .on_click({
 +                                    let project_group_key = project_group_key.clone();
@@ -97,7 +115,7 @@ index 38df265..9aaa828 100644
 +                        this.child(
 +                            IconButton::new("zedg_move_project_group_down", IconName::ArrowDown)
 +                                .icon_size(IconSize::Small)
-+                                .disabled(is_last)
++                                .disabled(down_disabled)
 +                                .tooltip(Tooltip::text("Move Down"))
 +                                .on_click({
 +                                    let project_group_key = project_group_key.clone();
@@ -119,11 +137,13 @@ index 38df265..9aaa828 100644
                      .child(
                          IconButton::new("remove_open_project", IconName::Close)
                              .icon_size(IconSize::Small)
-@@ -2424,6 +2496,50 @@ impl RecentProjectsDelegate {
+@@ -2322,6 +2412,75 @@ impl RecentProjectsDelegate {
          self.window_project_groups.retain(|k| k != &key);
      }
  
 +    /// ZedG：调整「当前窗口」项目组的顺序（同步到 MultiWorkspace，侧边栏顺序随之变化并持久化）。
++    ///
++    /// `PinToTop` 为切换：未置顶则置顶并移到最前；已置顶则取消置顶并移到置顶块之后。
 +    fn zedg_move_project_group(
 +        &mut self,
 +        key: ProjectGroupKey,
@@ -133,15 +153,26 @@ index 38df265..9aaa828 100644
 +    ) {
 +        use zedg_recent_sort::MoveTarget;
 +
++        use workspace::zedg_pinned_groups::{is_pinned, set_pinned};
++
 +        let Some(index) = self.window_project_groups.iter().position(|k| k == &key) else {
 +            return;
 +        };
++        let unpin = target == MoveTarget::PinToTop
++            && index < zedg_pinned_prefix(&self.window_project_groups);
 +        match target {
++            MoveTarget::PinToTop if unpin => {
++                set_pinned(&key, false);
++                let moved = self.window_project_groups.remove(index);
++                let after_pinned = zedg_pinned_prefix(&self.window_project_groups);
++                self.window_project_groups.insert(after_pinned, moved);
++            }
 +            MoveTarget::Up if index > 0 => self.window_project_groups.swap(index - 1, index),
 +            MoveTarget::Down if index + 1 < self.window_project_groups.len() => {
 +                self.window_project_groups.swap(index, index + 1)
 +            }
-+            MoveTarget::PinToTop if index > 0 => {
++            MoveTarget::PinToTop => {
++                set_pinned(&key, true);
 +                let moved = self.window_project_groups.remove(index);
 +                self.window_project_groups.insert(0, moved);
 +            }
@@ -158,6 +189,18 @@ index 38df265..9aaa828 100644
 +                        MoveTarget::Down => {
 +                            multi_workspace.move_project_group_down(&key, cx);
 +                        }
++                        MoveTarget::PinToTop if unpin => {
++                            // 下移直到下一项不是置顶项
++                            while multi_workspace
++                                .project_group_keys()
++                                .iter()
++                                .skip_while(|k| **k != key)
++                                .nth(1)
++                                .is_some_and(is_pinned)
++                                && multi_workspace.move_project_group_down(&key, cx)
++                            {
++                            }
++                        }
 +                        MoveTarget::PinToTop => {
 +                            while multi_workspace.move_project_group_up(&key, cx) {}
 +                        }
@@ -170,11 +213,26 @@ index 38df265..9aaa828 100644
      fn is_current_workspace(
          &self,
          workspace_id: WorkspaceId,
+@@ -2422,6 +2581,14 @@ impl RecentProjectsDelegate {
+     }
+ }
+ 
++/// ZedG：列表最前面连续的置顶项数量。
++fn zedg_pinned_prefix(groups: &[ProjectGroupKey]) -> usize {
++    groups
++        .iter()
++        .take_while(|key| workspace::zedg_pinned_groups::is_pinned(key))
++        .count()
++}
++
+ #[cfg(test)]
+ mod tests {
+     use chrono::Utc;
 diff --git a/crates/recent_projects/src/sidebar_recent_projects.rs b/crates/recent_projects/src/sidebar_recent_projects.rs
-index 0b93ee8..ccc0234 100644
+index a190582..78149ed 100644
 --- a/crates/recent_projects/src/sidebar_recent_projects.rs
 +++ b/crates/recent_projects/src/sidebar_recent_projects.rs
-@@ -11,7 +11,10 @@ use picker::{
+@@ -13,7 +13,10 @@ use picker::{
  };
  use remote::RemoteConnectionOptions;
  use settings::Settings;
@@ -186,7 +244,7 @@ index 0b93ee8..ccc0234 100644
  use util::{ResultExt, paths::PathExt};
  use workspace::{
      MultiWorkspace, OpenMode, OpenOptions, ProjectGroupKey, RecentWorkspace,
-@@ -20,7 +23,10 @@ use workspace::{
+@@ -22,7 +25,10 @@ use workspace::{
  
  use zed_actions::OpenRemote;
  
@@ -198,7 +256,7 @@ index 0b93ee8..ccc0234 100644
  
  pub struct SidebarRecentProjects {
      pub picker: Entity<Picker<SidebarRecentProjectsDelegate>>,
-@@ -48,6 +54,7 @@ impl SidebarRecentProjects {
+@@ -50,6 +56,7 @@ impl SidebarRecentProjects {
                  selected_index: 0,
                  has_any_non_local_projects: false,
                  focus_handle: cx.focus_handle(),
@@ -206,7 +264,7 @@ index 0b93ee8..ccc0234 100644
              };
  
              let picker: Entity<Picker<SidebarRecentProjectsDelegate>> = cx.new(|cx| {
-@@ -119,6 +126,8 @@ pub struct SidebarRecentProjectsDelegate {
+@@ -121,6 +128,8 @@ pub struct SidebarRecentProjectsDelegate {
      selected_index: usize,
      has_any_non_local_projects: bool,
      focus_handle: FocusHandle,
@@ -215,7 +273,7 @@ index 0b93ee8..ccc0234 100644
  }
  
  impl SidebarRecentProjectsDelegate {
-@@ -127,6 +136,82 @@ impl SidebarRecentProjectsDelegate {
+@@ -129,6 +138,82 @@ impl SidebarRecentProjectsDelegate {
              .iter()
              .any(|workspace| !matches!(workspace.location, SerializedWorkspaceLocation::Local));
          self.workspaces = workspaces;
@@ -298,7 +356,7 @@ index 0b93ee8..ccc0234 100644
      }
  }
  
-@@ -166,6 +251,7 @@ impl PickerDelegate for SidebarRecentProjectsDelegate {
+@@ -168,6 +253,7 @@ impl PickerDelegate for SidebarRecentProjectsDelegate {
          _: &mut Window,
          cx: &mut Context<Picker<Self>>,
      ) -> Task<()> {
@@ -306,7 +364,7 @@ index 0b93ee8..ccc0234 100644
          let query = query.trim_start();
          let is_empty_query = query.is_empty();
  
-@@ -350,37 +436,128 @@ impl PickerDelegate for SidebarRecentProjectsDelegate {
+@@ -356,37 +442,128 @@ impl PickerDelegate for SidebarRecentProjectsDelegate {
              SerializedWorkspaceLocation::Remote(options) => Some(options),
          });
  
@@ -457,7 +515,7 @@ index 0b93ee8..ccc0234 100644
          Some(
              v_flex()
                  .p_1p5()
-@@ -388,6 +565,7 @@ impl PickerDelegate for SidebarRecentProjectsDelegate {
+@@ -394,6 +571,7 @@ impl PickerDelegate for SidebarRecentProjectsDelegate {
                  .gap_1()
                  .border_t_1()
                  .border_color(cx.theme().colors().border_variant)
@@ -804,5 +862,187 @@ index 0000000..910cbd0
 +        std::fs::write(&path, "{ not json").unwrap();
 +        assert_eq!(load_state_from(&path), SortState::default());
 +        std::fs::remove_dir_all(&dir).ok();
++    }
++}
+diff --git a/crates/workspace/Cargo.toml b/crates/workspace/Cargo.toml
+index 17b450e..0082b43 100644
+--- a/crates/workspace/Cargo.toml
++++ b/crates/workspace/Cargo.toml
+@@ -50,6 +50,7 @@ managed_resources.workspace = true
+ menu.workspace = true
+ markdown.workspace = true
+ parking_lot.workspace = true
++paths.workspace = true
+ postage.workspace = true
+ project.workspace = true
+ release_channel.workspace = true
+diff --git a/crates/workspace/src/multi_workspace.rs b/crates/workspace/src/multi_workspace.rs
+index 3a2d2f0..cd17f1a 100644
+--- a/crates/workspace/src/multi_workspace.rs
++++ b/crates/workspace/src/multi_workspace.rs
+@@ -737,8 +737,15 @@ impl MultiWorkspace {
+             return;
+         }
+ 
++        // ZedG：新项目插在置顶项之后，避免顶到置顶项前面
++        let index = crate::zedg_pinned_groups::insert_index(
++            crate::zedg_pinned_groups::is_pinned(&key),
++            self.project_groups
++                .iter()
++                .map(|group| crate::zedg_pinned_groups::is_pinned(&group.key)),
++        );
+         self.project_groups.insert(
+-            0,
++            index,
+             ProjectGroupState {
+                 key,
+                 expanded: true,
+diff --git a/crates/workspace/src/workspace.rs b/crates/workspace/src/workspace.rs
+index 6159572..0a42fc7 100644
+--- a/crates/workspace/src/workspace.rs
++++ b/crates/workspace/src/workspace.rs
+@@ -27,6 +27,7 @@ mod toast_layer;
+ mod toolbar;
+ pub mod welcome;
+ pub mod workspace_error;
++pub mod zedg_pinned_groups;
+ mod workspace_settings;
+ 
+ pub use dock::Panel;
+diff --git a/crates/workspace/src/zedg_pinned_groups.rs b/crates/workspace/src/zedg_pinned_groups.rs
+new file mode 100644
+index 0000000..57490af
+--- /dev/null
++++ b/crates/workspace/src/zedg_pinned_groups.rs
+@@ -0,0 +1,131 @@
++//! ZedG 扩展：标题栏项目弹窗「This Window」项目组的置顶状态。
++//!
++//! 置顶项始终排在最前；新打开的项目插在置顶项之后（见 `MultiWorkspace::ensure_project_group_state`）。
++//! 置顶状态保存在 Zed 配置目录下的 `zedg-pinned-project-groups.json`（项目 key 列表）。
++
++use std::{
++    collections::BTreeSet,
++    path::{Path, PathBuf},
++    sync::Mutex,
++};
++
++use crate::ProjectGroupKey;
++
++/// 置顶状态文件名（位于 Zed 配置目录）。
++pub const PINNED_FILE_NAME: &str = "zedg-pinned-project-groups.json";
++
++/// 进程内缓存：首次访问时从磁盘加载。
++static PINNED: Mutex<Option<BTreeSet<String>>> = Mutex::new(None);
++
++/// 由路径列表与（可选的）远程主机名计算项目 key；远程项目加 `host::` 前缀。
++pub fn key_from(paths: &[String], host: Option<&str>) -> String {
++    let joined = paths.join("\n");
++    match host {
++        Some(host) => format!("{host}::{joined}"),
++        None => joined,
++    }
++}
++
++fn key_for(key: &ProjectGroupKey) -> String {
++    let paths: Vec<String> = key
++        .path_list()
++        .ordered_paths()
++        .map(|p| p.to_string_lossy().to_string())
++        .collect();
++    key_from(&paths, key.host().map(|o| o.display_name()).as_deref())
++}
++
++fn file_path() -> PathBuf {
++    paths::config_dir().join(PINNED_FILE_NAME)
++}
++
++/// 从指定文件读取；文件不存在或内容损坏时返回空集合。
++pub fn load_from(path: &Path) -> BTreeSet<String> {
++    std::fs::read_to_string(path)
++        .ok()
++        .and_then(|contents| serde_json::from_str(&contents).ok())
++        .unwrap_or_default()
++}
++
++/// 写入指定文件；失败时静默忽略，不影响使用。
++pub fn save_to(path: &Path, pinned: &BTreeSet<String>) {
++    if let Ok(contents) = serde_json::to_string_pretty(pinned) {
++        let _ = std::fs::write(path, contents);
++    }
++}
++
++fn with_pinned<R>(f: impl FnOnce(&mut BTreeSet<String>) -> R) -> R {
++    let mut guard = PINNED.lock().unwrap_or_else(|e| e.into_inner());
++    f(guard.get_or_insert_with(|| {
++        // 测试环境不读写本机配置，避免结果受本机状态影响
++        if cfg!(any(test, feature = "test-support")) {
++            BTreeSet::new()
++        } else {
++            load_from(&file_path())
++        }
++    }))
++}
++
++/// 项目组是否已置顶。
++pub fn is_pinned(key: &ProjectGroupKey) -> bool {
++    let key = key_for(key);
++    with_pinned(|pinned| pinned.contains(&key))
++}
++
++/// 设置置顶状态并写回磁盘。
++pub fn set_pinned(key: &ProjectGroupKey, value: bool) {
++    let key = key_for(key);
++    with_pinned(|pinned| {
++        let changed = if value {
++            pinned.insert(key)
++        } else {
++            pinned.remove(&key)
++        };
++        if changed && !cfg!(any(test, feature = "test-support")) {
++            save_to(&file_path(), pinned);
++        }
++    });
++}
++
++/// 新项目组的插入位置：已置顶的放最前，否则放在置顶块之后。
++pub fn insert_index(is_new_pinned: bool, existing_pinned: impl Iterator<Item = bool>) -> usize {
++    if is_new_pinned {
++        return 0;
++    }
++    existing_pinned.take_while(|pinned| *pinned).count()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn key_includes_remote_host_and_all_paths() {
++        let paths = vec!["/a".to_string(), "/b".to_string()];
++        assert_eq!(key_from(&paths, None), "/a\n/b");
++        assert_eq!(key_from(&paths, Some("h")), "h::/a\n/b");
++    }
++
++    #[test]
++    fn new_group_goes_after_pinned_block() {
++        assert_eq!(insert_index(false, [true, true, false].into_iter()), 2);
++        assert_eq!(insert_index(false, [false, false].into_iter()), 0);
++        assert_eq!(insert_index(false, [true].into_iter()), 1);
++        assert_eq!(insert_index(false, std::iter::empty()), 0);
++        assert_eq!(insert_index(true, [true, false].into_iter()), 0);
++    }
++
++    #[test]
++    fn pinned_round_trips_through_disk() {
++        let dir = std::env::temp_dir().join(format!("zedg-pinned-{}", std::process::id()));
++        std::fs::create_dir_all(&dir).unwrap();
++        let file = dir.join(PINNED_FILE_NAME);
++        let pinned: BTreeSet<String> = ["/a".to_string()].into_iter().collect();
++        save_to(&file, &pinned);
++        assert_eq!(load_from(&file), pinned);
++        std::fs::write(&file, "not json").unwrap();
++        assert!(load_from(&file).is_empty());
++        assert!(load_from(&dir.join("missing.json")).is_empty());
++        let _ = std::fs::remove_dir_all(&dir);
 +    }
 +}
