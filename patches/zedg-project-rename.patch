@@ -64,16 +64,21 @@ index ecb6317..16a5562 100644
          }
      }
  
-@@ -1036,6 +1056,8 @@ impl PickerDelegate for RecentProjectsDelegate {
+@@ -1036,6 +1056,13 @@ impl PickerDelegate for RecentProjectsDelegate {
      }
  
++    /// ZedG：行内重命名期间搜索框失焦属正常切换，Picker 不得据此取消并关闭弹窗。
++    fn has_another_open_menu(&self, _window: &Window, _cx: &App) -> bool {
++        self.zedg_renaming.is_some()
++    }
++
      fn confirm(&mut self, secondary: bool, window: &mut Window, cx: &mut Context<Picker<Self>>) {
 +        // ZedG：编辑名称时点击了其它项目行，先保存名称
 +        self.zedg_finish_rename(true, window, cx);
          match self.filtered_entries.get(self.selected_index) {
              Some(ProjectPickerEntry::OpenFolder { index, .. }) => {
                  let Some(folder) = self.open_folders.get(*index) else {
-@@ -1289,9 +1311,22 @@ impl PickerDelegate for RecentProjectsDelegate {
+@@ -1289,9 +1316,22 @@ impl PickerDelegate for RecentProjectsDelegate {
                      })
                      .unzip();
  
@@ -97,7 +102,7 @@ index ecb6317..16a5562 100644
                      paths: path_highlights,
                      active: is_active,
                  };
-@@ -1420,6 +1455,27 @@ impl PickerDelegate for RecentProjectsDelegate {
+@@ -1420,6 +1460,27 @@ impl PickerDelegate for RecentProjectsDelegate {
                                  }),
                          )
                      })
@@ -125,7 +130,7 @@ index ecb6317..16a5562 100644
                      .child(
                          IconButton::new("remove_open_project", IconName::Close)
                              .icon_size(IconSize::Small)
-@@ -1464,14 +1520,66 @@ impl PickerDelegate for RecentProjectsDelegate {
+@@ -1464,14 +1525,66 @@ impl PickerDelegate for RecentProjectsDelegate {
                                  .when(show_icon, |this| {
                                      this.child(Icon::new(icon).color(Color::Muted))
                                  })
@@ -199,7 +204,7 @@ index ecb6317..16a5562 100644
                          )
                          .end_slot(secondary_actions)
                          .show_end_slot_on_hover()
-@@ -2412,6 +2520,74 @@ impl RecentProjectsDelegate {
+@@ -2412,6 +2525,74 @@ impl RecentProjectsDelegate {
          self.window_project_groups.retain(|k| k != &key);
      }
  
