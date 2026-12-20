@@ -65906,6 +65906,11 @@
         },
         {
             "file": "zed/crates/agent_ui/src/agent_configuration.rs",
+            "original": " MCP",
+            "reason": "ai:api_identifier"
+        },
+        {
+            "file": "zed/crates/agent_ui/src/agent_configuration.rs",
             "original": "1 tool",
             "reason": "api_identifier"
         },
@@ -188852,6 +188857,11 @@
         {
             "file": "zed/crates/editor/src/emmet_ext.rs",
             "original": "News",
+            "reason": "ai:test_assertion"
+        },
+        {
+            "file": "zed/crates/editor/src/emmet_ext.rs",
+            "original": "No Emmet expansion for \"@invalid@\"",
             "reason": "ai:test_assertion"
         },
         {
