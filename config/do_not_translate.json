@@ -294681,6 +294681,11 @@
         },
         {
             "file": "zed/crates/language_models/src/provider/open_ai.rs",
+            "original": "docs",
+            "reason": "ai:api_identifier"
+        },
+        {
+            "file": "zed/crates/language_models/src/provider/open_ai.rs",
             "original": "effort",
             "reason": "ai:api_identifier"
         },
